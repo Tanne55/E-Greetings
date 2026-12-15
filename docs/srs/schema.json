@@ -1,0 +1,532 @@
+{
+"AspNetUsers": [
+[
+"Id",
+"nvarchar(450)",
+false,
+"PK"
+],
+[
+"FullName",
+"nvarchar(100)",
+false,
+""
+],
+[
+"Email",
+"nvarchar(256)",
+false,
+"UNIQUE (UserName = Email)"
+],
+[
+"PhoneNumber",
+"nvarchar(20)",
+true,
+""
+],
+[
+"PasswordHash",
+"nvarchar(max)",
+true,
+""
+],
+[
+"IsActive",
+"bit",
+false,
+"DEFAULT 1"
+],
+[
+"CreatedAt",
+"datetime2",
+false,
+"DEFAULT SYSUTCDATETIME()"
+]
+],
+"AspNetRoles": [
+[
+"Id",
+"nvarchar(450)",
+false,
+"PK"
+],
+[
+"Name",
+"nvarchar(256)",
+true,
+""
+]
+],
+"AspNetUserRoles": [
+[
+"UserId",
+"nvarchar(450)",
+false,
+"PK, FK → AspNetUsers"
+],
+[
+"RoleId",
+"nvarchar(450)",
+false,
+"PK, FK → AspNetRoles"
+]
+],
+"AspNetUserLogins": [
+[
+"LoginProvider",
+"nvarchar(450)",
+false,
+"PK"
+],
+[
+"ProviderKey",
+"nvarchar(450)",
+false,
+"PK"
+],
+[
+"ProviderDisplayName",
+"nvarchar(max)",
+true,
+""
+],
+[
+"UserId",
+"nvarchar(450)",
+false,
+"FK → AspNetUsers"
+]
+],
+"Categories": [
+[
+"CategoryId",
+"int",
+false,
+"PK, IDENTITY"
+],
+[
+"Name",
+"nvarchar(100)",
+false,
+"UNIQUE"
+],
+[
+"Slug",
+"varchar(120)",
+false,
+"UNIQUE"
+],
+[
+"Description",
+"nvarchar(500)",
+true,
+""
+],
+[
+"EventDay",
+"tinyint",
+true,
+"CHECK 1–31"
+],
+[
+"EventMonth",
+"tinyint",
+true,
+"CHECK 1–12"
+],
+[
+"DisplayOrder",
+"int",
+false,
+""
+],
+[
+"IsActive",
+"bit",
+false,
+"DEFAULT 1"
+]
+],
+"Templates": [
+[
+"TemplateId",
+"int",
+false,
+"PK, IDENTITY"
+],
+[
+"CategoryId",
+"int",
+false,
+"FK → Categories"
+],
+[
+"Title",
+"nvarchar(150)",
+false,
+""
+],
+[
+"ImagePath",
+"nvarchar(300)",
+false,
+""
+],
+[
+"DefaultMessage",
+"nvarchar(1000)",
+true,
+""
+],
+[
+"IsActive",
+"bit",
+false,
+"DEFAULT 1"
+],
+[
+"CreatedById",
+"nvarchar(450)",
+true,
+"FK → AspNetUsers"
+],
+[
+"CreatedAt",
+"datetime2",
+false,
+"DEFAULT SYSUTCDATETIME()"
+]
+],
+"Cards": [
+[
+"CardId",
+"int",
+false,
+"PK, IDENTITY"
+],
+[
+"TemplateId",
+"int",
+false,
+"FK → Templates"
+],
+[
+"SenderId",
+"nvarchar(450)",
+false,
+"FK → AspNetUsers"
+],
+[
+"SubscriptionId",
+"int",
+true,
+"FK → Subscriptions"
+],
+[
+"Message",
+"nvarchar(1000)",
+false,
+""
+],
+[
+"PhotoPath",
+"nvarchar(300)",
+true,
+""
+],
+[
+"YoutubeUrl",
+"nvarchar(300)",
+true,
+""
+],
+[
+"CreatedAt",
+"datetime2",
+false,
+"DEFAULT SYSUTCDATETIME()"
+]
+],
+"CardTransactions": [
+[
+"TransactionId",
+"int",
+false,
+"PK, IDENTITY"
+],
+[
+"CardId",
+"int",
+false,
+"FK → Cards"
+],
+[
+"RecipientEmail",
+"nvarchar(256)",
+false,
+""
+],
+[
+"Subject",
+"nvarchar(200)",
+false,
+""
+],
+[
+"SentAt",
+"datetime2",
+false,
+"DEFAULT SYSUTCDATETIME()"
+],
+[
+"Status",
+"varchar(10)",
+false,
+"CHECK IN ('Sent', 'Failed')"
+],
+[
+"ErrorMessage",
+"nvarchar(500)",
+true,
+""
+]
+],
+"Subscriptions": [
+[
+"SubscriptionId",
+"int",
+false,
+"PK, IDENTITY"
+],
+[
+"UserId",
+"nvarchar(450)",
+false,
+"FK → AspNetUsers"
+],
+[
+"Mode",
+"varchar(10)",
+false,
+"CHECK IN ('Auto', 'Selected')"
+],
+[
+"Message",
+"nvarchar(500)",
+true,
+""
+],
+[
+"SendTime",
+"time(0)",
+false,
+"DEFAULT '08:00'"
+],
+[
+"Status",
+"varchar(10)",
+false,
+"CHECK IN ('Pending', 'Active', 'Inactive')"
+],
+[
+"StartDate",
+"date",
+true,
+""
+],
+[
+"EndDate",
+"date",
+true,
+""
+],
+[
+"LastSentDate",
+"date",
+true,
+""
+],
+[
+"NextTemplateIndex",
+"int",
+false,
+""
+],
+[
+"StatusNote",
+"nvarchar(300)",
+true,
+""
+],
+[
+"CreatedAt",
+"datetime2",
+false,
+"DEFAULT SYSUTCDATETIME()"
+]
+],
+"SubscriptionRecipients": [
+[
+"RecipientId",
+"int",
+false,
+"PK, IDENTITY"
+],
+[
+"SubscriptionId",
+"int",
+false,
+"FK → Subscriptions, ON DELETE CASCADE"
+],
+[
+"Email",
+"nvarchar(256)",
+false,
+""
+]
+],
+"SubscriptionTemplates": [
+[
+"SubscriptionId",
+"int",
+false,
+"PK, FK → Subscriptions, ON DELETE CASCADE"
+],
+[
+"TemplateId",
+"int",
+false,
+"PK, FK → Templates"
+],
+[
+"SortOrder",
+"int",
+false,
+""
+]
+],
+"Payments": [
+[
+"PaymentId",
+"int",
+false,
+"PK, IDENTITY"
+],
+[
+"SubscriptionId",
+"int",
+false,
+"FK → Subscriptions"
+],
+[
+"PeriodStart",
+"date",
+false,
+""
+],
+[
+"PeriodEnd",
+"date",
+false,
+"CHECK ≥ PeriodStart"
+],
+[
+"Amount",
+"decimal(12,2)",
+false,
+"CHECK > 0"
+],
+[
+"TransferCode",
+"varchar(100)",
+false,
+""
+],
+[
+"Status",
+"varchar(10)",
+false,
+"CHECK IN ('Pending', 'Approved', 'Rejected')"
+],
+[
+"CreatedAt",
+"datetime2",
+false,
+"DEFAULT SYSUTCDATETIME()"
+],
+[
+"ReviewedById",
+"nvarchar(450)",
+true,
+"FK → AspNetUsers"
+],
+[
+"ReviewedAt",
+"datetime2",
+true,
+""
+],
+[
+"RejectReason",
+"nvarchar(300)",
+true,
+""
+],
+[
+"PayCode",
+"varchar(20)",
+true,
+""
+],
+[
+"SepayId",
+"bigint",
+true,
+""
+]
+],
+"Feedbacks": [
+[
+"FeedbackId",
+"int",
+false,
+"PK, IDENTITY"
+],
+[
+"UserId",
+"nvarchar(450)",
+true,
+"FK → AspNetUsers"
+],
+[
+"FullName",
+"nvarchar(100)",
+false,
+""
+],
+[
+"Email",
+"nvarchar(256)",
+false,
+""
+],
+[
+"Content",
+"nvarchar(2000)",
+false,
+""
+],
+[
+"IsRead",
+"bit",
+false,
+""
+],
+[
+"CreatedAt",
+"datetime2",
+false,
+"DEFAULT SYSUTCDATETIME()"
+]
+]
+}

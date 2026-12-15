@@ -1,0 +1,113 @@
+Table AspNetUsers {
+  Id nvarchar(450) [pk]
+  FullName nvarchar(100) [not null]
+  Email nvarchar(256) [not null, unique]
+  PhoneNumber nvarchar(20)
+  PasswordHash "nvarchar(max)"
+  IsActive bit [not null, default: 1]
+  CreatedAt datetime2 [not null]
+}
+Table AspNetRoles {
+  Id nvarchar(450) [pk]
+  Name nvarchar(256)
+}
+Table AspNetUserRoles {
+  UserId nvarchar(450) [ref: > AspNetUsers.Id]
+  RoleId nvarchar(450) [ref: > AspNetRoles.Id]
+  indexes { (UserId, RoleId) [pk] }
+}
+Table AspNetUserLogins {
+  LoginProvider nvarchar(450)
+  ProviderKey nvarchar(450)
+  ProviderDisplayName "nvarchar(max)"
+  UserId nvarchar(450) [not null, ref: > AspNetUsers.Id]
+  indexes { (LoginProvider, ProviderKey) [pk] }
+}
+Table Categories {
+  CategoryId int [pk, increment]
+  Name nvarchar(100) [not null, unique]
+  Slug varchar(120) [not null, unique]
+  Description nvarchar(500)
+  EventDay tinyint
+  EventMonth tinyint
+  DisplayOrder int [not null]
+  IsActive bit [not null, default: 1]
+}
+Table Templates {
+  TemplateId int [pk, increment]
+  CategoryId int [not null, ref: > Categories.CategoryId]
+  Title nvarchar(150) [not null]
+  ImagePath nvarchar(300) [not null]
+  DefaultMessage nvarchar(1000)
+  IsActive bit [not null, default: 1]
+  CreatedById nvarchar(450) [ref: > AspNetUsers.Id]
+  CreatedAt datetime2 [not null]
+}
+Table Cards {
+  CardId int [pk, increment]
+  TemplateId int [not null, ref: > Templates.TemplateId]
+  SenderId nvarchar(450) [not null, ref: > AspNetUsers.Id]
+  SubscriptionId int [ref: > Subscriptions.SubscriptionId]
+  Message nvarchar(1000) [not null]
+  PhotoPath nvarchar(300)
+  YoutubeUrl nvarchar(300)
+  CreatedAt datetime2 [not null]
+}
+Table CardTransactions {
+  TransactionId int [pk, increment]
+  CardId int [not null, ref: > Cards.CardId]
+  RecipientEmail nvarchar(256) [not null]
+  Subject nvarchar(200) [not null]
+  SentAt datetime2 [not null]
+  Status varchar(10) [not null, note: 'Sent | Failed']
+  ErrorMessage nvarchar(500)
+}
+Table Subscriptions {
+  SubscriptionId int [pk, increment]
+  UserId nvarchar(450) [not null, ref: > AspNetUsers.Id]
+  Mode varchar(10) [not null, note: 'Auto | Selected']
+  Message nvarchar(500)
+  SendTime time(0) [not null, default: '08:00']
+  Status varchar(10) [not null, note: 'Pending | Active | Inactive']
+  StartDate date
+  EndDate date
+  LastSentDate date
+  NextTemplateIndex int [not null]
+  StatusNote nvarchar(300)
+  CreatedAt datetime2 [not null]
+}
+Table SubscriptionRecipients {
+  RecipientId int [pk, increment]
+  SubscriptionId int [not null, ref: > Subscriptions.SubscriptionId]
+  Email nvarchar(256) [not null]
+}
+Table SubscriptionTemplates {
+  SubscriptionId int [ref: > Subscriptions.SubscriptionId]
+  TemplateId int [ref: > Templates.TemplateId]
+  SortOrder int [not null]
+  indexes { (SubscriptionId, TemplateId) [pk] }
+}
+Table Payments {
+  PaymentId int [pk, increment]
+  SubscriptionId int [not null, ref: > Subscriptions.SubscriptionId]
+  PeriodStart date [not null]
+  PeriodEnd date [not null]
+  Amount decimal(12,2) [not null]
+  TransferCode varchar(100) [not null]
+  Status varchar(10) [not null, note: 'Pending | Approved | Rejected']
+  CreatedAt datetime2 [not null]
+  ReviewedById nvarchar(450) [ref: > AspNetUsers.Id]
+  ReviewedAt datetime2
+  RejectReason nvarchar(300)
+  PayCode varchar(20)
+  SepayId bigint
+}
+Table Feedbacks {
+  FeedbackId int [pk, increment]
+  UserId nvarchar(450) [ref: > AspNetUsers.Id]
+  FullName nvarchar(100) [not null]
+  Email nvarchar(256) [not null]
+  Content nvarchar(2000) [not null]
+  IsRead bit [not null]
+  CreatedAt datetime2 [not null]
+}
