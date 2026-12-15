@@ -48,6 +48,7 @@ Gói Subscribe tự gửi một tấm thiệp mỗi ngày tới danh sách email
 1. Chọn cách chọn mẫu: **Tự động theo dịp sắp tới**, hoặc **Lần lượt theo các mẫu tôi chọn** rồi đánh dấu các mẫu.
 1. Viết lời nhắn gửi kèm mọi thiệp, hoặc để trống để dùng lời chúc có sẵn.
 1. Chọn giờ gửi từ 05:00 đến 22:00.
+1. Nếu khung **Thanh toán** có ô **Mã giao dịch chuyển khoản**, hãy chuyển khoản theo thông tin trong khung trước, rồi nhập mã giao dịch của ngân hàng vào ô đó.
 1. Bấm **Đăng ký gói**.
 ![Đăng ký gói](SC09)
 ## 3.2 Trả phí bằng mã QR
@@ -56,7 +57,7 @@ Gói Subscribe tự gửi một tấm thiệp mỗi ngày tới danh sách email
 1. Giữ nguyên nội dung chuyển khoản và xác nhận.
 1. Chờ ở trang này. Khi tiền vào, trang tự cập nhật và gói chuyển sang **Đang hoạt động**.
 
-Nếu trang không hiện mã QR, hãy chuyển khoản theo thông tin trên trang, rồi nhập mã giao dịch của ngân hàng. Gói hoạt động sau khi Admin duyệt.
+Nếu bạn đã nhập mã giao dịch lúc đăng ký thì trang không hiện mã QR. Gói hoạt động sau khi Admin duyệt.
 ![Gói của tôi, đang chờ chuyển khoản](SC10)
 ## 3.3 Sửa gói và trả tháng sau
 - Bấm **Sửa gói** để đổi danh sách email, mẫu, lời nhắn hoặc giờ gửi. Sửa gói không mất thêm phí.
@@ -68,7 +69,7 @@ Nếu trang không hiện mã QR, hãy chuyển khoản theo thông tin trên tr
 1. Bấm **Gửi phản hồi**.
 ![Phản hồi](SC08)
 # 5. Dành cho Admin
-Admin đăng nhập như người dùng và được đưa thẳng tới trang quản trị. Trang **Tổng quan** cho biết số người dùng, số thiệp gửi hôm nay, số khoản chờ duyệt và số phản hồi chưa đọc.
+Admin đăng nhập bằng email và mật khẩu, rồi được đưa thẳng tới trang quản trị. Trang **Tổng quan** cho biết số người dùng, số thiệp gửi hôm nay, số khoản chờ duyệt và số phản hồi chưa đọc.
 ![Tổng quan](SC11)
 ## 5.1 Danh mục
 1. Mở **Danh mục**, bấm **Thêm danh mục** hoặc **Sửa**.

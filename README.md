@@ -59,11 +59,13 @@ Chuyển thiếu tiền hoặc ghi sai nội dung thì khoản vẫn Chờ duy�
 
 Tạo CSDL bằng script thay vì để ứng dụng tự tạo: chạy `database/EGreetingsDb.sql`.
 
-Sao lưu để nộp bài (file nằm trong thư mục Backup mặc định của SQL Server):
+Sao lưu CSDL đang dùng (file nằm trong thư mục Backup mặc định của SQL Server):
 
 ```powershell
 sqlcmd -S localhost -E -C -Q "BACKUP DATABASE EGreetingsDb TO DISK='EGreetingsDb.bak' WITH INIT"
 ```
+
+Bản này chứa email người dùng thật, không đưa vào bài nộp. `tools/pack.ps1` tự tạo bản sao lưu chỉ có dữ liệu mẫu.
 
 ## Tài liệu
 

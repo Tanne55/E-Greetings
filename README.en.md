@@ -59,11 +59,13 @@ If too little money arrives or the note is wrong, the payment stays Pending for 
 
 To create the database from a script instead of letting the application do it, run `database/EGreetingsDb.sql`.
 
-Back it up for submission (the file goes to SQL Server's default Backup folder):
+Back up the database in use (the file goes to SQL Server's default Backup folder):
 
 ```powershell
 sqlcmd -S localhost -E -C -Q "BACKUP DATABASE EGreetingsDb TO DISK='EGreetingsDb.bak' WITH INIT"
 ```
+
+This copy holds real users' emails, so do not submit it. `tools/pack.ps1` makes a backup with sample data only.
 
 ## Documents
 

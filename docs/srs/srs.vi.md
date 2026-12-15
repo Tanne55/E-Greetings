@@ -425,7 +425,7 @@ Cặp (SubscriptionId, Email) là duy nhất. Quy tắc tối thiểu 10 email �
 [[db:SubscriptionTemplates]]
 ## 8.10 Payments (Thanh toán)
 [[db:Payments]]
-Bốn chỉ mục duy nhất có lọc: (SubscriptionId, PeriodStart) với các khoản chưa bị từ chối, để mỗi tháng chỉ có 1 khoản còn hiệu lực; SepayId, để một lần trả tiền không bị ghi hai lần; PayCode, để hai khoản không dùng chung mã thanh toán.
+Ba chỉ mục duy nhất có lọc: (SubscriptionId, PeriodStart) với các khoản chưa bị từ chối, để mỗi tháng chỉ có 1 khoản còn hiệu lực; SepayId, để một lần trả tiền không bị ghi hai lần; PayCode, để hai khoản không dùng chung mã thanh toán.
 ## 8.11 Feedbacks (Phản hồi)
 [[db:Feedbacks]]
 ## 8.12 Dữ liệu khởi tạo
@@ -543,7 +543,7 @@ Báo cáo đầy đủ là file `E-Greetings_ProjectReport_VI.docx`, gồm cả 
 | Unit Testing Check List | Mục 12 |
 | Final Check List | Project Report |
 # 12. Kiểm thử
-Có 100 test tự động (xUnit), chạy trên SQL Server thật bằng lệnh `dotnet test`. Lần chạy ngày 15/12/2026: 100 đạt, 0 lỗi.
+Có 103 test tự động (xUnit), chạy trên SQL Server thật bằng lệnh `dotnet test`. Lần chạy ngày 15/12/2026: 103 đạt, 0 lỗi.
 ## 12.1 Unit Testing Check List
 | Nhóm | Kiểm tra điều gì | Số test | Kết quả |
 | Danh sách email | Tách địa chỉ, báo dòng sai, từ chối địa chỉ kèm tên hiển thị | 4 | Đạt |
@@ -556,8 +556,8 @@ Có 100 test tự động (xUnit), chạy trên SQL Server thật bằng lệnh 
 | Gửi hằng ngày | Đúng giờ, một lần mỗi ngày, xoay vòng mẫu, gói hết hạn, không có mẫu nào hiện | 6 | Đạt |
 | Báo cáo, tải ảnh | Gộp theo ngày Việt Nam; chỉ nhận ảnh thật tối đa 2 MB | 2 | Đạt |
 | Webhook SePay, R2 | Khoá SePay đúng và sai, link ảnh có chữ ký, Account ID dán dạng mã hoặc nguyên địa chỉ S3 | 5 | Đạt |
-| Trang web | Trang công khai, 15 trang Admin chỉ Admin vào được, form thiếu mã chống giả mạo bị từ chối, luồng gửi thiệp và đăng ký gói, kho ảnh lỗi, ngày lọc cực trị, tiêu đề có xuống dòng, mã đặt lại mật khẩu không nằm trong log | 46 | Đạt |
-| Mã nguồn | Mọi hàm có comment | 1 | Đạt |
+| Trang web | Trang công khai, 15 trang Admin chỉ Admin vào được, form thiếu mã chống giả mạo bị từ chối, luồng gửi thiệp và đăng ký gói, kho ảnh lỗi, ngày lọc cực trị, tiêu đề có xuống dòng, mã đặt lại mật khẩu không nằm trong log, quay lại trang đang xem | 49 | Đạt |
+| Mã nguồn | Mọi hàm có comment (hàm một dòng dùng chung comment của lớp) | 1 | Đạt |
 ## 12.2 Kiểm thử bằng tay
 | Nội dung | Kết quả |
 | Đi hết luồng trên Edge: đăng ký, cá nhân hoá, gửi thiệp, phản hồi, đăng ký gói, Admin duyệt, xem báo cáo | Đạt |

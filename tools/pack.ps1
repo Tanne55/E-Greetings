@@ -3,6 +3,7 @@
   Source\      mã nguồn của commit hiện tại (không có bin, App_Data, logs vì Git không theo dõi chúng)
   Database\    script tạo CSDL, bản sao lưu chỉ có dữ liệu mẫu, mật khẩu Admin của bản sao lưu đó
   Documents\   SRS, User Guide, Installation Guide, Project Report (mỗi loại hai thứ tiếng)
+Cần SQL Server ở localhost, đăng nhập bằng tài khoản Windows.
 Chạy: powershell -ExecutionPolicy Bypass -File tools/pack.ps1 -Out <thư mục>
 #>
 param([Parameter(Mandatory)][string]$Out)
@@ -74,6 +75,8 @@ try {
 }
 finally {
     if ($app -and -not $app.HasExited) { Stop-Process $app -Force; $app.WaitForExit() }
-    Invoke-Sql "IF DB_ID('$db') IS NOT NULL BEGIN ALTER DATABASE [$db] SET SINGLE_USER WITH ROLLBACK IMMEDIATE; DROP DATABASE [$db] END"
-    if (Test-Path $work) { Remove-Item $work -Recurse -Force }
+    if (Test-Path $work) { Remove-Item $work -Recurse -Force -ErrorAction Continue }
+    # SQL Server không kết nối được thì chỉ cảnh báo, để lỗi gốc ở trên vẫn hiện ra
+    try { Invoke-Sql "IF DB_ID('$db') IS NOT NULL BEGIN ALTER DATABASE [$db] SET SINGLE_USER WITH ROLLBACK IMMEDIATE; DROP DATABASE [$db] END" }
+    catch { Write-Warning "Chưa xoá được CSDL tạm ${db}: $_" }
 }

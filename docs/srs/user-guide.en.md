@@ -48,6 +48,7 @@ The package sends one card a day to your list of emails. The fee is per calendar
 1. Choose how templates are picked: **Tự động theo dịp sắp tới** (automatic, by the coming occasion) or **Lần lượt theo các mẫu tôi chọn** (the ones I choose, in turn), then tick the templates.
 1. Write a message for every card, or leave it empty to use each template’s own message.
 1. Choose a sending time between 05:00 and 22:00.
+1. If the **Thanh toán** (Payment) box has a **Mã giao dịch chuyển khoản** (bank transaction code) field, make the transfer with the details in the box first, then enter the bank’s transaction code there.
 1. Click **Đăng ký gói** (Subscribe).
 ![Subscribe](SC09)
 ## 3.2 Pay with a QR code
@@ -56,7 +57,7 @@ The package sends one card a day to your list of emails. The fee is per calendar
 1. Keep the transfer note as it is and confirm.
 1. Stay on the page. When the money arrives, the page refreshes and the package becomes **Đang hoạt động** (Active).
 
-If there is no QR code, make the transfer with the details on the page and enter the bank transaction code. The package starts after the Admin approves it.
+If you entered a transaction code when subscribing, there is no QR code. The package starts after the Admin approves it.
 ![My package, waiting for the transfer](SC10)
 ## 3.3 Change the package and pay for the next month
 - Click **Sửa gói** (Edit package) to change the emails, templates, message or time. Editing is free.
@@ -68,7 +69,7 @@ If there is no QR code, make the transfer with the details on the page and enter
 1. Click **Gửi phản hồi** (Send feedback).
 ![Feedback](SC08)
 # 5. For the Admin
-The Admin signs in like a user and goes straight to the admin area. **Tổng quan** (Dashboard) shows the number of users, cards sent today, payments to review and unread feedback.
+The Admin signs in with an email and password and goes straight to the admin area. **Tổng quan** (Dashboard) shows the number of users, cards sent today, payments to review and unread feedback.
 ![Dashboard](SC11)
 ## 5.1 Categories
 1. Open **Danh mục** (Categories) and click **Thêm danh mục** (Add) or **Sửa** (Edit).

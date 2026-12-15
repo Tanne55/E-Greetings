@@ -57,7 +57,7 @@ Dự án kéo dài 22 ngày, chia thành 4 tuần. Mỗi tuần kết thúc bằ
 | 1 (26/11 – 29/11) | SRS, thiết kế CSDL, thiết kế màn hình, tạo kho Git | Nộp SRS đúng hạn 29/11 | Chưa có kho Git chung | Tạo kho GitHub ngày 15/12, chia lịch sử theo từng phần |
 | 2 (30/11 – 03/12) | Tài khoản, trang công khai, gửi thiệp, demo phần 1 | Demo phần 1 đúng ngày 03/12 | Không | – |
 | 3 (04/12 – 10/12) | Gói Subscribe, thanh toán, phân hệ Admin, demo toàn bộ, lập bug list | Đủ chức năng, demo ngày 10/12 có chuyển khoản thật, Google thật và Gmail thật. Email STATUS lần 1 gửi 04/12 | Không ghi lại lỗi được nêu ở demo | Kiểm thử lại toàn bộ ngày 15/12 và lập danh sách lỗi mới |
-| 4 (11/12 – 17/12) | Kiểm thử xong 13/12, email STATUS lần 2 ngày 14/12, tài liệu, nộp bài | Đến 15/12: bỏ Stripe, sửa 7 lỗi, 100 test đạt, xong các tài liệu | Kiểm thử trễ 2 ngày; email STATUS lần 2 chưa gửi đúng hạn | Làm gộp kiểm thử và tài liệu trong ngày 15/12; email đã soạn, chờ gửi |
+| 4 (11/12 – 17/12) | Kiểm thử xong 13/12, email STATUS lần 2 ngày 14/12, tài liệu, nộp bài | Đến 15/12: bỏ Stripe, sửa 10 lỗi, 103 test đạt, xong các tài liệu | Kiểm thử trễ 2 ngày; email STATUS lần 2 chưa gửi đúng hạn | Làm gộp kiểm thử và tài liệu trong ngày 15/12; email đã soạn, chờ gửi |
 ## Thay đổi so với kế hoạch
 | Ngày | Thay đổi | Lý do |
 | 09/12 | Thêm SePay để tự xác nhận chuyển khoản | Admin không phải đối chiếu từng khoản bằng tay |
@@ -103,8 +103,8 @@ Dự án kéo dài 22 ngày, chia thành 4 tuần. Mỗi tuần kết thúc bằ
 | NFR-08 | Chrome 159, Edge | Đạt với Chrome và Edge; Firefox chưa test |
 | NFR-09 | TC06.3, test kho ảnh lỗi | Đạt |
 | NFR-10 | Test báo cáo theo ngày Việt Nam | Đạt |
-| NFR-11 | Test mọi hàm có comment | Đạt |
-| NFR-12 | Cài theo Installation Guide trên bản tải mới | Đạt trên Windows 11 |
+| NFR-11 | Test mọi hàm có comment; hàm một dòng dùng chung comment của lớp | Đạt |
+| NFR-12 | Cài theo Installation Guide trên bản tải mới, Windows 11 | Đạt; máy test còn dùng Runtime 10.0.12, chưa kiểm tra với 10.0.16 |
 | NFR-13 | Test webhook với khoá đúng và sai | Đạt |
 ## Tài liệu và sản phẩm nộp
 | Mục | Trạng thái ngày 15/12/2026 |

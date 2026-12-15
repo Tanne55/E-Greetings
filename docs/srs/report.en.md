@@ -57,7 +57,7 @@ The project lasts 22 days, split into 4 weeks. Each week ends with a milestone t
 | 1 (26/11 – 29/11) | SRS, database design, screen design, Git repository | SRS submitted on time, 29/11 | No shared Git repository | GitHub repository created on 15/12, with the history split by part |
 | 2 (30/11 – 03/12) | Accounts, public pages, sending cards, demo part 1 | Demo part 1 on time, 03/12 | None | – |
 | 3 (04/12 – 10/12) | Subscribe package, payments, Admin module, full demo, bug list | All features done; demo on 10/12 with a real transfer, real Google sign-in and real Gmail. STATUS email 1 sent on 04/12 | Bugs raised at the demo were not written down | Everything tested again on 15/12 and a new bug list made |
-| 4 (11/12 – 17/12) | Testing done by 13/12, STATUS email 2 on 14/12, documents, submission | By 15/12: Stripe removed, 7 bugs fixed, 100 tests passing, documents written | Testing 2 days late; STATUS email 2 not sent on time | Testing and documents done together on 15/12; the email is drafted and waiting to be sent |
+| 4 (11/12 – 17/12) | Testing done by 13/12, STATUS email 2 on 14/12, documents, submission | By 15/12: Stripe removed, 10 bugs fixed, 103 tests passing, documents written | Testing 2 days late; STATUS email 2 not sent on time | Testing and documents done together on 15/12; the email is drafted and waiting to be sent |
 ## Changes to the plan
 | Date | Change | Reason |
 | 09/12 | SePay added to confirm transfers automatically | The Admin no longer checks every payment by hand |
@@ -103,8 +103,8 @@ The project lasts 22 days, split into 4 weeks. Each week ends with a milestone t
 | NFR-08 | Chrome 159, Edge | Passed on Chrome and Edge; Firefox not tested |
 | NFR-09 | TC06.3, storage failure tests | Passed |
 | NFR-10 | Report test by Vietnam day | Passed |
-| NFR-11 | Test that every method has a comment | Passed |
-| NFR-12 | Installed from a new copy by following the Installation Guide | Passed on Windows 11 |
+| NFR-11 | Test that every method has a comment; one-line methods share the comment of their class | Passed |
+| NFR-12 | Installed from a new copy by following the Installation Guide, Windows 11 | Passed; the test computer still has Runtime 10.0.12, not checked with 10.0.16 |
 | NFR-13 | Webhook tests with right and wrong keys | Passed |
 ## Documents and deliverables
 | Item | Status on 15/12/2026 |

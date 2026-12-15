@@ -425,7 +425,7 @@ The pair (SubscriptionId, Email) is unique. The minimum of 10 emails is checked 
 [[db:SubscriptionTemplates]]
 ## 8.10 Payments
 [[db:Payments]]
-Four filtered unique indexes: (SubscriptionId, PeriodStart) for payments that are not rejected, so each month has only 1 valid payment; SepayId, so one payment is never recorded twice; and PayCode, so two payments never share a payment code.
+Three filtered unique indexes: (SubscriptionId, PeriodStart) for payments that are not rejected, so each month has only 1 valid payment; SepayId, so one payment is never recorded twice; and PayCode, so two payments never share a payment code.
 ## 8.11 Feedbacks
 [[db:Feedbacks]]
 ## 8.12 Initial data
@@ -543,7 +543,7 @@ The full report is `E-Greetings_ProjectReport_EN.docx`, which also contains the 
 | Unit Testing Check List | Section 12 |
 | Final Check List | Project Report |
 # 12. Testing
-There are 100 automated tests (xUnit), run against a real SQL Server with `dotnet test`. Run on 15/12/2026: 100 passed, 0 failed.
+There are 103 automated tests (xUnit), run against a real SQL Server with `dotnet test`. Run on 15/12/2026: 103 passed, 0 failed.
 ## 12.1 Unit Testing Check List
 | Group | What is checked | Tests | Result |
 | Email list | Splits addresses, reports wrong lines, refuses addresses with a display name | 4 | Passed |
@@ -556,8 +556,8 @@ There are 100 automated tests (xUnit), run against a real SQL Server with `dotne
 | Daily cards | On time, once a day, template rotation, expired packages, no visible template | 6 | Passed |
 | Report, image upload | Groups by Vietnam day; accepts real images up to 2 MB only | 2 | Passed |
 | SePay webhook, R2 | Right and wrong SePay key, signed image links, Account ID given as the ID or the full S3 address | 5 | Passed |
-| Web pages | Public pages, 15 Admin pages open to the Admin only, forms without an anti-forgery token are refused, sending and subscribing flows, storage failures, extreme filter dates, line breaks in the subject, reset tokens kept out of the log | 46 | Passed |
-| Source code | Every method has a comment | 1 | Passed |
+| Web pages | Public pages, 15 Admin pages open to the Admin only, forms without an anti-forgery token are refused, sending and subscribing flows, storage failures, extreme filter dates, line breaks in the subject, reset tokens kept out of the log, returning to the current page | 49 | Passed |
+| Source code | Every method has a comment (one-line methods share the comment of their class) | 1 | Passed |
 ## 12.2 Manual tests
 | Test | Result |
 | Full flow on Edge: register, personalise, send, feedback, subscribe, Admin approval, report | Passed |

@@ -72,9 +72,14 @@ Phí gói đổi ở `Subscription:MonthlyFee` trong `appsettings.json`.
 1. Trong SQL Server Management Studio, bấm chuột phải vào `EGreetingsDb`, chọn **Tasks** rồi **Back Up**.
 1. Chọn kiểu Full, bấm **OK**. File `.bak` nằm trong thư mục Backup của SQL Server.
 
-Bài nộp có sẵn `Database/EGreetingsDb.bak` chỉ chứa dữ liệu mẫu; tài khoản Admin của bản này ghi ở `Database/admin-login.txt`.
-
-Để khôi phục, bấm chuột phải vào **Databases**, chọn **Restore Database**, rồi chọn file `.bak`. Ảnh người dùng tải lên nằm ngoài CSDL: chép thêm thư mục `wwwroot/uploads` hoặc bucket R2.
+Ảnh người dùng tải lên nằm ngoài CSDL: chép thêm thư mục `wwwroot/uploads` hoặc bucket R2.
+## 4.1 Khôi phục bản sao lưu trong bài nộp
+`Database/EGreetingsDb.bak` chỉ chứa dữ liệu mẫu. File này cần SQL Server 2022 trở lên; với SQL Server 2019, dùng script ở mục 2.2 hoặc để ứng dụng tự tạo CSDL.
+1. Dừng ứng dụng. Chép file `.bak` vào thư mục Backup của SQL Server, vì SQL Server thường không đọc được thư mục cá nhân.
+1. Bấm chuột phải vào **Databases**, chọn **Restore Database**. Chọn **Device** rồi chọn file `.bak`.
+1. Ở ô **Database** của phần Destination, sửa tên thành `EGreetingsDb`. Ứng dụng chỉ dùng CSDL có tên này.
+1. Nếu máy đã có `EGreetingsDb`, vào trang **Options**, đánh dấu **Overwrite the existing database**. Dữ liệu cũ sẽ mất.
+1. Bấm **OK**, chạy ứng dụng, rồi đăng nhập Admin bằng tài khoản trong `Database/admin-login.txt`.
 # 5. Đưa lên máy chủ
 - Đặt `AllowedHosts` trong `appsettings.json` thành tên miền của trang.
 - Luôn dùng https.

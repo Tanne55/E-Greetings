@@ -72,9 +72,14 @@ The package fee is `Subscription:MonthlyFee` in `appsettings.json`.
 1. In SQL Server Management Studio, right-click `EGreetingsDb`, choose **Tasks**, then **Back Up**.
 1. Choose the Full type and click **OK**. The `.bak` file is in SQL Server’s Backup folder.
 
-The submission includes `Database/EGreetingsDb.bak` with sample data only; its Admin account is in `Database/admin-login.txt`.
-
-To restore, right-click **Databases**, choose **Restore Database** and select the `.bak` file. Uploaded images are outside the database: also copy the `wwwroot/uploads` folder or the R2 bucket.
+Uploaded images are outside the database: also copy the `wwwroot/uploads` folder or the R2 bucket.
+## 4.1 Restore the backup in the submission
+`Database/EGreetingsDb.bak` has sample data only. It needs SQL Server 2022 or later; on SQL Server 2019, use the script in section 2.2 or let the application create the database.
+1. Stop the application. Copy the `.bak` file to SQL Server’s Backup folder, because SQL Server usually cannot read personal folders.
+1. Right-click **Databases** and choose **Restore Database**. Choose **Device**, then select the `.bak` file.
+1. In the **Database** box under Destination, change the name to `EGreetingsDb`. The application only uses the database with this name.
+1. If `EGreetingsDb` already exists, open the **Options** page and tick **Overwrite the existing database**. The old data is lost.
+1. Click **OK**, run the application, and sign in as Admin with the account in `Database/admin-login.txt`.
 # 5. Move to a Server
 - Set `AllowedHosts` in `appsettings.json` to the site’s domain.
 - Always use https.
