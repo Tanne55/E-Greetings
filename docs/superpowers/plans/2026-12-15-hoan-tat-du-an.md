@@ -148,7 +148,7 @@ Năm tình huống đặc tả có nhắc tới nhưng chưa test nào chạm v�
 - [x] **Bước 2:** File `.bak` sao lưu từ CSDL mới tạo bằng script, chỉ có dữ liệu mẫu, không lấy CSDL thật vì có email người dùng thật.
 - [x] **Bước 3:** Giải nén vào thư mục mới rồi chạy `dotnet test` và `dotnet run` từ đó. Kết quả cần có: test đạt toàn bộ, trang chủ mở được.
 - [x] **Bước 4:** Quét gói nộp, không có khoá, số tài khoản ngân hàng hay `App_Data`.
-- [x] **Bước 5:** Commit `build: script đóng gói bài nộp`, gắn tag `v1.0`. Trưởng nhóm điền feedback form và nộp, email có tiêu đề bắt đầu bằng `submission`.
+- [ ] **Bước 5:** Commit `build: script đóng gói bài nộp`, gắn tag `v1.0`. Trưởng nhóm điền feedback form và nộp, email có tiêu đề bắt đầu bằng `submission`.
 
 ## Việc cần trưởng nhóm cung cấp
 
