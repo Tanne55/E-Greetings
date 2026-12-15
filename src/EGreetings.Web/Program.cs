@@ -12,8 +12,10 @@ var builder = WebApplication.CreateBuilder(args);
 var config = builder.Configuration;
 var services = builder.Services;
 
-// Log ra màn hình và ra file, mỗi ngày một file trong thư mục logs
-builder.Logging.AddFile(Path.Combine(builder.Environment.ContentRootPath, "logs", "app-{Date}.txt"));
+// Log ra màn hình và ra file, mỗi ngày một file trong thư mục logs. File log không theo mức ở appsettings.json,
+// nên đặt mức tại đây: nếu ghi mọi địa chỉ truy cập thì mã đặt lại mật khẩu trong link cũng nằm trong file.
+builder.Logging.AddFile(Path.Combine(builder.Environment.ContentRootPath, "logs", "app-{Date}.txt"),
+    levelOverrides: new Dictionary<string, LogLevel> { ["Microsoft"] = LogLevel.Warning, ["System"] = LogLevel.Warning });
 
 // Hiển thị số và ngày theo kiểu Việt Nam: 50.000, 03/12/2026
 CultureInfo.DefaultThreadCurrentCulture = CultureInfo.DefaultThreadCurrentUICulture = new CultureInfo("vi-VN");

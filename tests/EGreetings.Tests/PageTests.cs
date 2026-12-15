@@ -253,6 +253,34 @@ public partial class PageTests
         Assert.DoesNotContain("vietqr.app", await response.Content.ReadAsStringAsync());
     }
 
+    /// <summary>Khối thanh toán phải đóng đủ thẻ ở cả hai cách trả, nếu không nút Đăng ký lọt vào trong khung.</summary>
+    [Theory, InlineData(""), InlineData("0000000000")]
+    public async Task Subscribe_page_closes_every_div(string account)
+    {
+        var user = await app.NewUser();
+        var server = app.WithWebHostBuilder(b => { b.UseSetting("Subscription:BankName", "MBBank"); b.UseSetting("Subscription:AccountNumber", account); });
+        var client = server.CreateClient(new() { AllowAutoRedirect = false });
+        var token = Token().Match(await client.GetStringAsync("/Account/Login")).Groups[1].Value;
+        await client.PostAsync("/Account/Login", new FormUrlEncodedContent(new Dictionary<string, string>
+            { ["Email"] = user.Email!, ["Password"] = "matkhau123", ["__RequestVerificationToken"] = token }));
+        var html = await client.GetStringAsync("/Subscribe");
+        Assert.Equal(account == "", html.Contains("TransferCode")); // đúng là đang xem cách trả cần kiểm tra
+        Assert.Equal(Regex.Count(html, "<div"), Regex.Count(html, "</div>"));
+    }
+
+    /// <summary>Link đặt lại mật khẩu chứa mã còn hiệu lực, ai đọc được file log cũng không được lấy mã từ đó.</summary>
+    [Fact]
+    public async Task Reset_token_is_not_written_to_the_log_file()
+    {
+        var token = $"ma-bi-mat-{Guid.NewGuid():N}";
+        Assert.Equal(HttpStatusCode.OK, (await http.GetAsync($"/Account/ResetPassword?email=a@x.com&token={token}")).StatusCode);
+        await Task.Delay(3000); // file log được ghi sau ở luồng khác
+        var folder = Path.Combine(app.Services.GetRequiredService<Microsoft.AspNetCore.Hosting.IWebHostEnvironment>().ContentRootPath, "logs");
+        var newest = new DirectoryInfo(folder).GetFiles("app-*.txt").MaxBy(f => f.Name)!;
+        using var reader = new StreamReader(new FileStream(newest.FullName, FileMode.Open, FileAccess.Read, FileShare.ReadWrite));
+        Assert.DoesNotContain(token, await reader.ReadToEndAsync());
+    }
+
     /// <summary>Xuống dòng trong tiêu đề không được tạo thêm header, ví dụ Bcc để gửi lén cho người khác.</summary>
     [Fact]
     public async Task Subject_with_line_break_cannot_add_a_header()
