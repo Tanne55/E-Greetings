@@ -66,7 +66,10 @@ try {
         foreach ($lang in 'VI', 'EN') { Copy-Item "$root\E-Greetings_${doc}_$lang.docx" "$work\zip\Documents" }
     }
 
-    Compress-Archive "$work\zip\*" $zip -Force
+    # Compress-Archive của PowerShell 5.1 ghi đường dẫn bằng dấu \, máy Mac và Linux giải nén sai; tar của Windows thì không
+    if (Test-Path $zip) { Remove-Item $zip }
+    & "$env:SystemRoot\System32\tar.exe" -a -c -f $zip -C "$work\zip" Source Database Documents
+    Assert-Ok 'tar'
     "$zip ($([math]::Round((Get-Item $zip).Length / 1MB, 1)) MB)"
 }
 finally {
