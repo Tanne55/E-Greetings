@@ -72,6 +72,8 @@ Phí gói đổi ở `Subscription:MonthlyFee` trong `appsettings.json`.
 1. Trong SQL Server Management Studio, bấm chuột phải vào `EGreetingsDb`, chọn **Tasks** rồi **Back Up**.
 1. Chọn kiểu Full, bấm **OK**. File `.bak` nằm trong thư mục Backup của SQL Server.
 
+Bài nộp có sẵn `Database/EGreetingsDb.bak` chỉ chứa dữ liệu mẫu; tài khoản Admin của bản này ghi ở `Database/admin-login.txt`.
+
 Để khôi phục, bấm chuột phải vào **Databases**, chọn **Restore Database**, rồi chọn file `.bak`. Ảnh người dùng tải lên nằm ngoài CSDL: chép thêm thư mục `wwwroot/uploads` hoặc bucket R2.
 # 5. Đưa lên máy chủ
 - Đặt `AllowedHosts` trong `appsettings.json` thành tên miền của trang.

@@ -72,6 +72,8 @@ The package fee is `Subscription:MonthlyFee` in `appsettings.json`.
 1. In SQL Server Management Studio, right-click `EGreetingsDb`, choose **Tasks**, then **Back Up**.
 1. Choose the Full type and click **OK**. The `.bak` file is in SQL Server’s Backup folder.
 
+The submission includes `Database/EGreetingsDb.bak` with sample data only; its Admin account is in `Database/admin-login.txt`.
+
 To restore, right-click **Databases**, choose **Restore Database** and select the `.bak` file. Uploaded images are outside the database: also copy the `wwwroot/uploads` folder or the R2 bucket.
 # 5. Move to a Server
 - Set `AllowedHosts` in `appsettings.json` to the site’s domain.

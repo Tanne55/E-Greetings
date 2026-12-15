@@ -67,15 +67,27 @@ sqlcmd -S localhost -E -C -Q "BACKUP DATABASE EGreetingsDb TO DISK='EGreetingsDb
 
 ## Tài liệu
 
-- `E-Greetings_SRS_VI.docx`, `E-Greetings_SRS_EN.docx`: đặc tả yêu cầu và thiết kế.
-- Sửa nội dung trong `docs/srs/srs.vi.md` và `srs.en.md`, rồi tạo lại Word (ghi đè hai file trên):
+Mỗi loại có bản tiếng Việt (`_VI`) và tiếng Anh (`_EN`):
+
+- `E-Greetings_SRS_*.docx`: đặc tả yêu cầu và thiết kế.
+- `E-Greetings_UserGuide_*.docx`: hướng dẫn sử dụng.
+- `E-Greetings_InstallationGuide_*.docx`: hướng dẫn cài đặt.
+- `E-Greetings_ProjectReport_*.docx`: báo cáo dự án.
+
+Sửa nội dung trong các file `.md` ở `docs/srs`, rồi tạo lại các file Word (ghi đè file cũ):
 
 ```powershell
-python docs/srs/build.py
+python docs/srs/build.py --doc all
 ```
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File docs/srs/finalize.ps1
+powershell -ExecutionPolicy Bypass -File docs/srs/finalize.ps1 -Doc all
+```
+
+Đóng gói bài nộp (mã nguồn, CSDL, tài liệu) thành một file zip:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File tools/pack.ps1 -Out D:/nop-bai
 ```
 
 Khi đưa lên máy chủ thật: đặt `AllowedHosts` thành tên miền và dùng https.

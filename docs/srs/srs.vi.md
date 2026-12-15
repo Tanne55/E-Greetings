@@ -525,7 +525,7 @@ File `Domain/EmailList.cs`.
 # 11. Kế hoạch và phân công
 Dự án kéo dài từ 26/11 đến 17/12/2026, gồm 4 mốc: nộp tài liệu (29/11), demo phần 1 (03/12), demo toàn bộ (10/12), nộp bài (17/12).
 ## 11.1 Task sheet
-Trạng thái tính đến 15/12/2026: 26/35 việc đã xong. Toàn bộ chức năng đã code xong và đã demo ngày 10/12. Ngày 15/12 nhóm bỏ trả thẻ qua Stripe, chỉ thu phí bằng chuyển khoản qua SePay. Kho Git trên GitHub tạo ngày 15/12, trễ so với hạn 29/11. Các việc quá hạn: lập bug list (10/12), hoàn tất kiểm thử (13/12), gửi email STATUS lần 2 (14/12). Phần còn lại là tài liệu hướng dẫn, project report và đóng gói để nộp ngày 17/12.
+Trạng thái tính đến 15/12/2026: 33/35 việc đã xong. Toàn bộ chức năng đã demo ngày 10/12. Ngày 15/12 nhóm bỏ trả thẻ qua Stripe, hoàn tất kiểm thử, tài liệu và script đóng gói. Ba việc xong trễ hạn: kho Git (29/11), bug list (10/12), kiểm thử (13/12). Còn lại: gửi email STATUS lần 2 (hạn 14/12) và nộp bài ngày 17/12.
 | # | Tuần | Công việc | Người làm | Bắt đầu | Hạn | Trạng thái |
 [[tasks]]
 ## 11.2 Các phần của báo cáo eProject

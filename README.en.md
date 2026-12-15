@@ -67,15 +67,27 @@ sqlcmd -S localhost -E -C -Q "BACKUP DATABASE EGreetingsDb TO DISK='EGreetingsDb
 
 ## Documents
 
-- `E-Greetings_SRS_VI.docx`, `E-Greetings_SRS_EN.docx`: requirements and design.
-- Edit the text in `docs/srs/srs.vi.md` and `srs.en.md`, then rebuild the Word files (this overwrites both):
+Each one comes in Vietnamese (`_VI`) and English (`_EN`):
+
+- `E-Greetings_SRS_*.docx`: requirements and design.
+- `E-Greetings_UserGuide_*.docx`: how to use the website.
+- `E-Greetings_InstallationGuide_*.docx`: how to install it.
+- `E-Greetings_ProjectReport_*.docx`: project report.
+
+Edit the `.md` files in `docs/srs`, then rebuild the Word files (this overwrites them):
 
 ```powershell
-python docs/srs/build.py
+python docs/srs/build.py --doc all
 ```
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File docs/srs/finalize.ps1
+powershell -ExecutionPolicy Bypass -File docs/srs/finalize.ps1 -Doc all
+```
+
+Package the submission (source, database, documents) into one zip file:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File tools/pack.ps1 -Out D:/submission
 ```
 
 On a real server: set `AllowedHosts` to the domain name and use https.

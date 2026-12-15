@@ -525,7 +525,7 @@ File `Domain/EmailList.cs`.
 # 11. Project Plan
 The project runs from 26/11 to 17/12/2026 with 4 milestones: documents (29/11), demo part 1 (03/12), full demo (10/12), submission (17/12).
 ## 11.1 Task Sheet
-Status as of 15/12/2026: 26 of 35 tasks are done. All features are coded and were demonstrated on 10/12. On 15/12 the team dropped card payment through Stripe; fees are collected by bank transfer through SePay only. The Git repository on GitHub was created on 15/12, after its 29/11 deadline. Overdue: bug list (10/12), remaining tests (13/12), STATUS email 2 (14/12). What remains is the guides, the project report and packaging for submission on 17/12.
+Status as of 15/12/2026: 33 of 35 tasks are done. All features were demonstrated on 10/12. On 15/12 the team dropped card payment through Stripe and finished testing, the documents and the packaging script. Three tasks were finished late: the Git repository (due 29/11), the bug list (due 10/12) and testing (due 13/12). Still to do: send STATUS email 2 (due 14/12) and submit on 17/12.
 | # | Week | Task | Owner | Start | Due | Status |
 [[tasks]]
 ## 11.2 Parts of the eProject report
