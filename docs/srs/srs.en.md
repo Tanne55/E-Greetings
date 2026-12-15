@@ -436,7 +436,7 @@ Four filtered unique indexes: (SubscriptionId, PeriodStart) for payments that ar
 Paste the code below, or the file `docs/srs/EGreetingsDb.dbml`, into dbdiagram.io to get a drag-and-drop diagram that exports to PNG, PDF or a SQL Server script.
 [[dbml]]
 # 9. Interface Design
-There are 22 screens: 12 for the public and User parts, 9 for the Admin, 1 email. The screenshots in section 9.3 were taken from the running application on 03/12/2026, before the Google and SePay keys were added; the Report screen (SC19) was taken again on 15/12/2026. The interface is in Vietnamese.
+There are 22 screens: 12 for the public and User parts, 9 for the Admin, 1 email. The screenshots in section 9.3 were taken from the running application on 03/12/2026; SC09, SC10, SC16 and SC19 were taken again on 15/12/2026 with a made-up bank account. The Google button on the Sign in and Register screens only appears when the Google keys are set, so it is not in the pictures. The interface is in Vietnamese.
 ## 9.1 Screen list
 | Code | Screen | Used by | Path | Main elements | UC |
 | SC01 | Home | Everyone | / | Header, banner, 4 templates per category, footer | UC03 |
@@ -529,8 +529,9 @@ Status as of 15/12/2026: 26 of 35 tasks are done. All features are coded and wer
 | # | Week | Task | Owner | Start | Due | Status |
 [[tasks]]
 ## 11.2 Parts of the eProject report
+The full report is `E-Greetings_ProjectReport_EN.docx`, which also contains the parts below.
 | Required part | Where |
-| Certificate of Completion | At the end of the project (task 33) |
+| Certificate of Completion | Project Report |
 | Table of Contents | Start of this document |
 | Problem Definition | Section 1.1 |
 | Customer Requirement Specification | Sections 1–5 |
@@ -538,11 +539,11 @@ Status as of 15/12/2026: 26 of 35 tasks are done. All features are coded and wer
 | E-R Diagrams | Sections 7 and 8 |
 | Algorithms | Section 10 |
 | GUI Standards, Interface Design | Section 9 |
-| Project Review and Monitoring Report | At the end of the project (task 33) |
+| Project Review and Monitoring Report | Project Report |
 | Unit Testing Check List | Section 12 |
-| Final Check List | At the end of the project (task 33) |
+| Final Check List | Project Report |
 # 12. Testing
-There are 84 automated tests (xUnit), run against a real SQL Server with `dotnet test`. Run on 15/12/2026: 84 passed, 0 failed.
+There are 100 automated tests (xUnit), run against a real SQL Server with `dotnet test`. Run on 15/12/2026: 100 passed, 0 failed.
 ## 12.1 Unit Testing Check List
 | Group | What is checked | Tests | Result |
 | Email list | Splits addresses, reports wrong lines, refuses addresses with a display name | 4 | Passed |
@@ -550,12 +551,13 @@ There are 84 automated tests (xUnit), run against a real SQL Server with `dotnet
 | Month, occasion date, slug | Unpaid month, occasions across New Year, 29/2, removing Vietnamese marks | 5 | Passed |
 | Accounts | Password strength, creating and linking Google accounts | 6 | Passed |
 | Database | Initial data, every template has its image, one open package per user | 3 | Passed |
-| Sending cards | One failed email does not stop the others, the message is encoded | 2 | Passed |
+| Sending cards | One failed email does not stop the others, the message is encoded, an unreadable image is saved as Failed | 3 | Passed |
 | Payments | Approval, late approval, declaring twice, paying the next month early; SePay code matching, duplicate reports, too little money, late money, money after a rejection; refusal of 9 emails | 11 | Passed |
-| Daily cards | On time, once a day, template rotation, expired packages | 5 | Passed |
+| Daily cards | On time, once a day, template rotation, expired packages, no visible template | 6 | Passed |
 | Report, image upload | Groups by Vietnam day; accepts real images up to 2 MB only | 2 | Passed |
 | SePay webhook, R2 | Right and wrong SePay key, signed image links, Account ID given as the ID or the full S3 address | 5 | Passed |
-| Web pages | Public pages, 15 Admin pages open to the Admin only, forms without an anti-forgery token are refused, sending and subscribing flows, a storage failure is shown on the form | 33 | Passed |
+| Web pages | Public pages, 15 Admin pages open to the Admin only, forms without an anti-forgery token are refused, sending and subscribing flows, storage failures, extreme filter dates, line breaks in the subject, reset tokens kept out of the log | 46 | Passed |
+| Source code | Every method has a comment | 1 | Passed |
 ## 12.2 Manual tests
 | Test | Result |
 | Full flow on Edge: register, personalise, send, feedback, subscribe, Admin approval, report | Passed |
@@ -567,7 +569,12 @@ There are 84 automated tests (xUnit), run against a real SQL Server with `dotnet
 | Real 50,000 VND transfer through SePay, webhook over Cloudflare Tunnel: approved and package started automatically (demo 10/12/2026) | Passed |
 | Image upload to the real Cloudflare R2: upload, read back, open signed link, delete (10/12/2026) | Passed |
 | Real email through Gmail (demo 10/12/2026) | Passed |
-| Chrome and Firefox | Not tested |
+| Chrome 159: 19 use cases in section 12.3, 110 checks, including 21 pages at 375 px | Passed |
+| Firefox | Not tested |
+## 12.3 Test cases by use case
+[[include:testcases]]
+## 12.4 Bug list
+[[include:bugs]]
 # 13. Setup and Configuration
 ## 13.1 Running the application
 1. Install the .NET 10 SDK and SQL Server 2019 or later.
@@ -575,7 +582,7 @@ There are 84 automated tests (xUnit), run against a real SQL Server with `dotnet
 1. Open `http://localhost:5248`. The database and sample data are created on the first run.
 1. Find the Admin account in `src/EGreetings.Web/App_Data/admin-login.txt`.
 
-Detailed steps, including how to get the keys for each service and how to back up the database, are in `README.en.md`.
+Detailed steps, including how to get the keys for each service and how to back up the database, are in `E-Greetings_InstallationGuide_EN.docx`.
 ## 13.2 External services
 | Service | Used for | Without keys |
 | Google | Sign-in | The Google button is hidden |

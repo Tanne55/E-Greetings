@@ -436,7 +436,7 @@ Bốn chỉ mục duy nhất có lọc: (SubscriptionId, PeriodStart) với các
 Dán đoạn dưới, hoặc file `docs/srs/EGreetingsDb.dbml`, vào dbdiagram.io để có sơ đồ kéo thả được và xuất PNG, PDF hoặc script SQL Server.
 [[dbml]]
 # 9. Thiết kế màn hình
-Có 22 màn hình: 12 cho phần công khai và Người dùng, 9 cho Admin, 1 mẫu email. Ảnh ở mục 9.3 chụp từ ứng dụng thật ngày 03/12/2026, khi chưa có khoá Google và SePay; riêng màn hình Báo cáo (SC19) chụp lại ngày 15/12/2026.
+Có 22 màn hình: 12 cho phần công khai và Người dùng, 9 cho Admin, 1 mẫu email. Ảnh ở mục 9.3 chụp từ ứng dụng thật ngày 03/12/2026; riêng SC09, SC10, SC16 và SC19 chụp lại ngày 15/12/2026, dùng số tài khoản ngân hàng giả. Nút Google ở màn hình Đăng nhập và Đăng ký chỉ hiện khi đã có khoá Google, nên không có trong ảnh.
 ## 9.1 Danh sách màn hình
 | Mã | Màn hình | Ai dùng | Đường dẫn | Thành phần chính | UC |
 | SC01 | Trang chủ | Mọi người | / | Header, banner, mỗi danh mục 4 mẫu, footer | UC03 |
@@ -529,8 +529,9 @@ Trạng thái tính đến 15/12/2026: 26/35 việc đã xong. Toàn bộ chức
 | # | Tuần | Công việc | Người làm | Bắt đầu | Hạn | Trạng thái |
 [[tasks]]
 ## 11.2 Các phần của báo cáo eProject
+Báo cáo đầy đủ là file `E-Greetings_ProjectReport_VI.docx`, gồm cả các phần dưới đây.
 | Phần bắt buộc | Ở đâu |
-| Certificate of Completion | Làm cuối dự án (task 33) |
+| Certificate of Completion | Project Report |
 | Table of Contents | Đầu tài liệu |
 | Problem Definition | Mục 1.1 |
 | Customer Requirement Specification | Mục 1–5 |
@@ -538,11 +539,11 @@ Trạng thái tính đến 15/12/2026: 26/35 việc đã xong. Toàn bộ chức
 | E-R Diagrams | Mục 7 và 8 |
 | Algorithms | Mục 10 |
 | GUI Standards, Interface Design | Mục 9 |
-| Project Review and Monitoring Report | Làm cuối dự án (task 33) |
+| Project Review and Monitoring Report | Project Report |
 | Unit Testing Check List | Mục 12 |
-| Final Check List | Làm cuối dự án (task 33) |
+| Final Check List | Project Report |
 # 12. Kiểm thử
-Có 84 test tự động (xUnit), chạy trên SQL Server thật bằng lệnh `dotnet test`. Lần chạy ngày 15/12/2026: 84 đạt, 0 lỗi.
+Có 100 test tự động (xUnit), chạy trên SQL Server thật bằng lệnh `dotnet test`. Lần chạy ngày 15/12/2026: 100 đạt, 0 lỗi.
 ## 12.1 Unit Testing Check List
 | Nhóm | Kiểm tra điều gì | Số test | Kết quả |
 | Danh sách email | Tách địa chỉ, báo dòng sai, từ chối địa chỉ kèm tên hiển thị | 4 | Đạt |
@@ -550,12 +551,13 @@ Có 84 test tự động (xUnit), chạy trên SQL Server thật bằng lệnh `
 | Kỳ phí, ngày dịp, slug | Tháng chưa trả, dịp vắt qua năm mới, ngày 29/2, bỏ dấu tiếng Việt | 5 | Đạt |
 | Tài khoản | Mật khẩu đủ mạnh, tạo và liên kết tài khoản Google | 6 | Đạt |
 | CSDL | Dữ liệu khởi tạo, ảnh mẫu đủ file, mỗi người một gói đang mở | 3 | Đạt |
-| Gửi thiệp | Một email lỗi không chặn email khác, lời nhắn được mã hoá | 2 | Đạt |
+| Gửi thiệp | Một email lỗi không chặn email khác, lời nhắn được mã hoá, không đọc được ảnh thì ghi giao dịch Lỗi | 3 | Đạt |
 | Thanh toán | Duyệt, duyệt muộn, khai báo hai lần, trả trước tháng sau; SePay khớp mã, báo trùng, thiếu tiền, tiền tới trễ, tiền tới sau khi bị từ chối; từ chối 9 email | 11 | Đạt |
-| Gửi hằng ngày | Đúng giờ, một lần mỗi ngày, xoay vòng mẫu, gói hết hạn | 5 | Đạt |
+| Gửi hằng ngày | Đúng giờ, một lần mỗi ngày, xoay vòng mẫu, gói hết hạn, không có mẫu nào hiện | 6 | Đạt |
 | Báo cáo, tải ảnh | Gộp theo ngày Việt Nam; chỉ nhận ảnh thật tối đa 2 MB | 2 | Đạt |
 | Webhook SePay, R2 | Khoá SePay đúng và sai, link ảnh có chữ ký, Account ID dán dạng mã hoặc nguyên địa chỉ S3 | 5 | Đạt |
-| Trang web | Trang công khai, 15 trang Admin chỉ Admin vào được, form thiếu mã chống giả mạo bị từ chối, luồng gửi thiệp và đăng ký gói, kho ảnh lỗi thì báo trên form | 33 | Đạt |
+| Trang web | Trang công khai, 15 trang Admin chỉ Admin vào được, form thiếu mã chống giả mạo bị từ chối, luồng gửi thiệp và đăng ký gói, kho ảnh lỗi, ngày lọc cực trị, tiêu đề có xuống dòng, mã đặt lại mật khẩu không nằm trong log | 46 | Đạt |
+| Mã nguồn | Mọi hàm có comment | 1 | Đạt |
 ## 12.2 Kiểm thử bằng tay
 | Nội dung | Kết quả |
 | Đi hết luồng trên Edge: đăng ký, cá nhân hoá, gửi thiệp, phản hồi, đăng ký gói, Admin duyệt, xem báo cáo | Đạt |
@@ -567,7 +569,12 @@ Có 84 test tự động (xUnit), chạy trên SQL Server thật bằng lệnh `
 | Chuyển khoản thật 50.000 đ qua SePay, webhook qua Cloudflare Tunnel: tự duyệt và bật gói (demo 10/12/2026) | Đạt |
 | Lưu ảnh lên Cloudflare R2 thật: tải lên, đọc lại, mở link có chữ ký, xoá (10/12/2026) | Đạt |
 | Gửi email thật qua Gmail (demo 10/12/2026) | Đạt |
-| Chrome và Firefox | Chưa test |
+| Chrome 159: 19 use case ở mục 12.3, 110 điểm kiểm tra, gồm 21 trang ở bề rộng 375 px | Đạt |
+| Firefox | Chưa test |
+## 12.3 Test case theo use case
+[[include:testcases]]
+## 12.4 Danh sách lỗi
+[[include:bugs]]
 # 13. Cài đặt và cấu hình
 ## 13.1 Chạy ứng dụng
 1. Cài .NET 10 SDK và SQL Server 2019 trở lên.
@@ -575,7 +582,7 @@ Có 84 test tự động (xUnit), chạy trên SQL Server thật bằng lệnh `
 1. Mở `http://localhost:5248`. CSDL và dữ liệu mẫu được tạo ở lần chạy đầu.
 1. Lấy tài khoản Admin trong file `src/EGreetings.Web/App_Data/admin-login.txt`.
 
-Hướng dẫn chi tiết, gồm cách lấy khoá từng dịch vụ và sao lưu CSDL, nằm trong `README.md`.
+Hướng dẫn chi tiết, gồm cách lấy khoá từng dịch vụ và sao lưu CSDL, nằm trong `E-Greetings_InstallationGuide_VI.docx`.
 ## 13.2 Dịch vụ bên ngoài
 | Dịch vụ | Dùng để | Khi chưa có khoá |
 | Google | Đăng nhập | Ẩn nút Google |
