@@ -1,0 +1,20 @@
+@model DailyReport
+@{ ViewData["Title"] = "Báo cáo theo ngày"; string from = Model.From.ToString("yyyy-MM-dd"), to = Model.To.ToString("yyyy-MM-dd"); }
+<form class="filters">
+    <label>Từ ngày<input class="form-control" type="date" name="from" value="@from"></label><label>Đến ngày<input class="form-control" type="date" name="to" value="@to"></label>
+    <button class="btn btn-primary">Xem</button><a class="btn btn-outline-primary" asp-action="Csv" asp-route-from="@from" asp-route-to="@to">Xuất CSV</a>
+</form>
+<p>Tiền gói đã duyệt: <strong>@Model.Revenue.Vnd()</strong>.</p>
+@if (Model.Days.Count == 0) { <p>Không có thiệp nào được gửi trong khoảng này.</p> }
+else
+{
+    <div class="row g-4">
+        <div class="col-xxl-8"><h2>Theo ngày</h2><div class="table-responsive"><table class="table">
+            <thead><tr><th>Ngày</th><th class="num">Thành công</th><th class="num">Lỗi</th><th class="num">Thủ công</th><th class="num">Subscription</th></tr></thead>
+            <tbody>@foreach (var d in Model.Days) { <tr><td>@d.Day.Vn()</td><td class="num">@d.Sent</td><td class="num">@d.Failed</td><td class="num">@d.Manual</td><td class="num">@d.Subscription</td></tr> }</tbody>
+            <tfoot><tr><th>Tổng</th><th class="num">@Model.Days.Sum(d => d.Sent)</th><th class="num">@Model.Days.Sum(d => d.Failed)</th><th class="num">@Model.Days.Sum(d => d.Manual)</th><th class="num">@Model.Days.Sum(d => d.Subscription)</th></tr></tfoot>
+        </table></div></div>
+        <div class="col-xxl-4"><h2>Theo danh mục</h2><table class="table"><thead><tr><th>Danh mục</th><th class="num">Số lượt gửi</th></tr></thead>
+            <tbody>@foreach (var (name, count) in Model.Categories) { <tr><td>@name</td><td class="num">@count</td></tr> }</tbody></table></div>
+    </div>
+}

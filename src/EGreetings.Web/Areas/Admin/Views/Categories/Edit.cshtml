@@ -1,0 +1,15 @@
+@model CategoryForm
+@{ ViewData["Title"] = Model.CategoryId == 0 ? "Thêm danh mục" : "Sửa danh mục"; }
+<form method="post" class="panel" style="max-width:640px">
+    <input type="hidden" asp-for="CategoryId">
+    <div class="mb-3"><label asp-for="Name" class="req">Tên</label><input asp-for="Name" class="form-control" placeholder="Ngày của Mẹ"><span asp-validation-for="Name"></span></div>
+    <div class="mb-3"><label asp-for="Description">Mô tả</label><textarea asp-for="Description" class="form-control" rows="2"></textarea><span asp-validation-for="Description"></span></div>
+    <div class="row g-3 mb-3">
+        <div class="col-4"><label asp-for="EventDay">Ngày</label><input asp-for="EventDay" type="number" min="1" max="31" class="form-control"><span asp-validation-for="EventDay"></span></div>
+        <div class="col-4"><label asp-for="EventMonth">Tháng</label><input asp-for="EventMonth" type="number" min="1" max="12" class="form-control"><span asp-validation-for="EventMonth"></span></div>
+        <div class="col-4"><label asp-for="DisplayOrder">Thứ tự</label><input asp-for="DisplayOrder" type="number" min="0" class="form-control"><span asp-validation-for="DisplayOrder"></span></div>
+        <div class="form-text mt-1">Để trống ngày và tháng nếu dịp không cố định.</div>
+    </div>
+    <label class="form-check mb-3"><input asp-for="IsActive" class="form-check-input"> Hiện trên trang công khai</label>
+    <button class="btn btn-primary">Lưu</button> <a class="btn btn-link" asp-action="Index" asp-route-id="">Huỷ</a>
+</form>

@@ -1,0 +1,12 @@
+@model List<CategoryRow>
+@{ ViewData["Title"] = "Danh mục"; }
+<a class="btn btn-primary mb-3" asp-action="Edit" asp-route-id="">Thêm danh mục</a>
+<div class="table-responsive"><table class="table">
+    <thead><tr><th>Thứ tự</th><th>Tên</th><th>Ngày dịp</th><th class="num">Số mẫu</th><th>Trạng thái</th><th></th></tr></thead>
+    <tbody>@foreach (var (c, count) in Model)
+    {
+        <tr><td>@c.DisplayOrder</td><td>@c.Name</td><td>@(c.EventDay is null ? "Không cố định" : $"{c.EventDay}/{c.EventMonth}")</td><td class="num">@count</td>
+            <td><span class="badge text-bg-@(c.IsActive ? "success" : "secondary")">@(c.IsActive ? "Đang hiện" : "Đã ẩn")</span></td>
+            <td class="actions"><a class="btn btn-outline-primary btn-sm" asp-action="Edit" asp-route-id="@c.CategoryId">Sửa</a></td></tr>
+    }</tbody>
+</table></div>

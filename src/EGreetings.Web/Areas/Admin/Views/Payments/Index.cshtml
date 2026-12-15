@@ -1,0 +1,26 @@
+@model PagedList<Payment>
+@{ ViewData["Title"] = "Thanh toán"; var done = Context.Request.Query["done"] == "true"; }
+<ul class="nav nav-tabs mb-3"><li class="nav-item"><a class="nav-link @(done ? "" : "active")" href="/Admin/Payments">Chờ duyệt</a></li><li class="nav-item"><a class="nav-link @(done ? "active" : "")" href="?done=true">Đã xử lý</a></li></ul>
+@if (Model.Count == 0) { <p>Không có khoản nào.</p> }
+else
+{
+    <div class="table-responsive"><table class="table">
+        <thead><tr><th>Người dùng</th><th>Kỳ</th><th class="num">Số tiền</th><th>Cách trả</th><th>Mã giao dịch</th><th>Ngày</th><th></th></tr></thead>
+        <tbody>@foreach (var p in Model)
+        {
+            var (text, color) = p.Status.Label();
+            <tr><td>@p.Subscription.User.FullName<br><small>@p.Subscription.User.Email</small></td><td>@p.PeriodStart.ToString("MM/yyyy")</td><td class="num">@p.Amount.Vnd()</td>
+                <td>@p.Method()</td><td class="text-break">@p.TransferCode</td><td>@p.CreatedAt.Vn()</td>
+                @if (done)
+                {
+                    <td><span class="badge text-bg-@color">@text</span> @(p.ReviewedBy?.FullName ?? "Tự động") @p.RejectReason</td>
+                }
+                else
+                {
+                    <td class="actions"><form class="d-inline" method="post" asp-action="Approve" asp-route-id="@p.PaymentId"><button class="btn btn-primary btn-sm">Duyệt</button></form>
+                    <button class="btn btn-outline-danger btn-sm" data-bs-toggle="modal" data-bs-target="#confirm" data-action="/Admin/Payments/Reject/@p.PaymentId" data-title="Từ chối thanh toán của @p.Subscription.User.FullName?" data-button="Từ chối" data-reason="1">Từ chối</button></td>
+                }</tr>
+        }</tbody>
+    </table></div>
+}
+<partial name="_Pager" model="Model" />

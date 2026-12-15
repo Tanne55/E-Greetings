@@ -1,0 +1,37 @@
+@{
+    var current = (string?)ViewContext.RouteData.Values["controller"];
+    var menu = new (string Controller, string Text)[] { ("Home", "Tổng quan"), ("Categories", "Danh mục"), ("Templates", "Mẫu thiệp"),
+        ("Payments", "Thanh toán"), ("Subscriptions", "Gói Subscribe"), ("Transactions", "Giao dịch gửi"), ("Feedbacks", "Phản hồi"),
+        ("Users", "Người dùng"), ("Reports", "Báo cáo") };
+}
+<!DOCTYPE html>
+<html lang="vi">
+<head><partial name="_Head" /></head>
+<body>
+<div class="admin">
+    <nav class="admin-menu" aria-label="Quản trị">
+        <a class="navbar-brand" href="/">E‑Greetings</a>
+        @foreach (var m in menu)
+        {
+            <a class="@(m.Controller == current ? "active" : "")" aria-current="@(m.Controller == current ? "page" : null)" asp-area="Admin" asp-controller="@m.Controller" asp-action="Index">@m.Text</a>
+        }
+    </nav>
+    <main class="admin-main">
+        <div class="d-flex justify-content-between align-items-center gap-3 mb-3">
+            <h1 class="mb-0">@ViewData["Title"]</h1>
+            <form method="post" asp-area="" asp-controller="Account" asp-action="Logout"><button class="btn btn-link">Đăng xuất</button></form>
+        </div>
+        @RenderBody()
+    </main>
+</div>
+@* Cửa sổ xác nhận dùng chung, nội dung do nút bấm truyền vào (xem site.js) *@
+<div class="modal fade" id="confirm" tabindex="-1" aria-labelledby="confirm-title">
+    <div class="modal-dialog"><form method="post" class="modal-content">
+        <div class="modal-header"><h2 class="modal-title fs-5" id="confirm-title"></h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button></div>
+        <div class="modal-body reason"><label for="reason" class="req">Lý do</label><textarea class="form-control" id="reason" name="reason" rows="3" maxlength="300"></textarea></div>
+        <div class="modal-footer"><button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Huỷ</button><button class="btn btn-primary submit"></button></div>
+    </form></div>
+</div>
+<partial name="_Foot" />
+</body>
+</html>

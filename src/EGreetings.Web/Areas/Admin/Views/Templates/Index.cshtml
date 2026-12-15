@@ -1,0 +1,23 @@
+@model PagedList<Template>
+@{ ViewData["Title"] = "Mẫu thiệp"; var here = Context.Request.Path + Context.Request.QueryString; }
+<form class="filters">
+    <label>Danh mục<select class="form-select" name="categoryId" asp-items="ViewBag.Categories"><option value="">Tất cả</option></select></label>
+    <label>Tiêu đề<input class="form-control" type="search" name="q" value="@Context.Request.Query["q"]"></label>
+    <button class="btn btn-outline-primary">Lọc</button>
+    <a class="btn btn-primary ms-auto" asp-action="Edit" asp-route-id="">Thêm mẫu</a>
+</form>
+<div class="table-responsive"><table class="table">
+    <thead><tr><th>Ảnh</th><th>Tiêu đề</th><th>Danh mục</th><th>Trạng thái</th><th>Ngày tạo</th><th></th></tr></thead>
+    <tbody>@foreach (var t in Model)
+    {
+        <tr><td><img class="thumb" src="@Files.Url(t.ImagePath)" alt=""></td><td>@t.Title</td><td>@t.Category.Name</td>
+            <td><span class="badge text-bg-@(t.IsActive ? "success" : "secondary")">@(t.IsActive ? "Đang hiện" : "Đã ẩn")</span></td><td>@t.CreatedAt.Vn()</td>
+            <td class="actions">
+                <a class="btn btn-outline-primary btn-sm" asp-action="Edit" asp-route-id="@t.TemplateId">Sửa</a>
+                <form class="d-inline" method="post" asp-action="Toggle" asp-route-id="@t.TemplateId" asp-route-returnUrl="@here"><button class="btn btn-outline-secondary btn-sm">@(t.IsActive ? "Ẩn" : "Hiện")</button></form>
+                <button class="btn btn-outline-danger btn-sm" data-bs-toggle="modal" data-bs-target="#confirm" data-action="/Admin/Templates/Delete/@t.TemplateId" data-title="Xóa mẫu “@t.Title”?" data-button="Xóa">Xóa</button>
+            </td></tr>
+    }</tbody>
+</table></div>
+<p>@Model.Total mẫu</p>
+<partial name="_Pager" model="Model" />

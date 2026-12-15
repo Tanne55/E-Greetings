@@ -1,0 +1,19 @@
+@model Dashboard
+@{ ViewData["Title"] = "Tổng quan"; }
+<div class="row row-cols-2 row-cols-xl-4 g-3 mb-4">
+    @foreach (var (text, value, url) in new[] { ("Người dùng", Model.Users, "Users"), ("Thiệp gửi hôm nay", Model.SentToday, "Transactions"),
+        ("Thanh toán chờ duyệt", Model.PendingPayments, "Payments"), ("Phản hồi chưa đọc", Model.UnreadFeedbacks, "Feedbacks?unread=true") })
+    {
+        <div class="col"><a class="panel d-block text-reset text-decoration-none h-100" href="/Admin/@url"><div class="metric">@value</div>@text</a></div>
+    }
+</div>
+<h2>Thanh toán chờ duyệt</h2>
+@if (Model.Latest.Count == 0) { <p>Không có khoản nào đang chờ.</p> }
+else
+{
+    <div class="table-responsive"><table class="table">
+        <thead><tr><th>Người dùng</th><th>Kỳ</th><th class="num">Số tiền</th><th>Mã chuyển khoản</th><th>Khai báo lúc</th></tr></thead>
+        <tbody>@foreach (var p in Model.Latest) { <tr><td>@p.Subscription.User.FullName</td><td>@p.PeriodStart.ToString("MM/yyyy")</td><td class="num">@p.Amount.Vnd()</td><td>@p.TransferCode</td><td>@p.CreatedAt.Vn()</td></tr> }</tbody>
+    </table></div>
+    <a class="btn btn-primary" href="/Admin/Payments">Duyệt thanh toán</a>
+}

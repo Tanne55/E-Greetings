@@ -1,0 +1,14 @@
+@model PagedList<AppUser>
+@{ ViewData["Title"] = "Người dùng"; HashSet<string> admins = ViewBag.Admins; }
+<form class="filters"><label>Họ tên hoặc email<input class="form-control" type="search" name="q" value="@Context.Request.Query["q"]"></label><button class="btn btn-outline-primary">Tìm</button></form>
+<div class="table-responsive"><table class="table">
+    <thead><tr><th>Họ tên</th><th>Email</th><th>Điện thoại</th><th>Ngày đăng ký</th><th>Trạng thái</th><th></th></tr></thead>
+    <tbody>@foreach (var u in Model)
+    {
+        <tr><td>@u.FullName</td><td>@u.Email</td><td>@u.PhoneNumber</td><td>@u.CreatedAt.Vn()</td>
+            <td><span class="badge text-bg-@(u.IsActive ? "success" : "danger")">@(u.IsActive ? "Hoạt động" : "Bị khoá")</span></td>
+            <td class="actions">@if (admins.Contains(u.Id)) { <span>Admin</span> }
+                else { <button class="btn btn-outline-@(u.IsActive ? "danger" : "primary") btn-sm" data-bs-toggle="modal" data-bs-target="#confirm" data-action="/Admin/Users/Toggle/@u.Id" data-title="@(u.IsActive ? "Khoá" : "Mở khoá") tài khoản @u.FullName?" data-button="@(u.IsActive ? "Khoá" : "Mở khoá")">@(u.IsActive ? "Khoá" : "Mở khoá")</button> }</td></tr>
+    }</tbody>
+</table></div>
+<partial name="_Pager" model="Model" />

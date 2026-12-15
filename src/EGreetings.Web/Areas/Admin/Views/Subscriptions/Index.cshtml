@@ -1,0 +1,24 @@
+@model PagedList<Subscription>
+@{ ViewData["Title"] = "Gói Subscribe"; var q = Context.Request.Query; }
+<form class="filters">
+    <label>Trạng thái<select class="form-select" name="status"><option value="">Tất cả</option>@foreach (var s in Enum.GetValues<SubscriptionStatus>()) { <option value="@s" selected="@(q["status"] == s.ToString())">@s.Label().Text</option> }</select></label>
+    <label>Chủ gói<input class="form-control" type="search" name="q" value="@q["q"]"></label>
+    <button class="btn btn-outline-primary">Lọc</button>
+</form>
+@if (Model.Count == 0) { <p>Không có gói nào.</p> }
+else
+{
+    <div class="table-responsive"><table class="table">
+        <thead><tr><th>Chủ gói</th><th>Cách chọn mẫu</th><th>Giờ gửi</th><th>Email nhận</th><th>Hết hạn</th><th>Trạng thái</th><th></th></tr></thead>
+        <tbody>@foreach (var s in Model)
+        {
+            var (text, color) = s.Status.Label();
+            var on = s.Status == SubscriptionStatus.Active;
+            <tr><td>@s.User.FullName<br><small>@s.User.Email</small></td><td>@s.Mode.Label()</td><td>@s.SendTime.ToString("HH:mm")</td>
+                <td><details><summary>@s.Recipients.Count email</summary>@foreach (var r in s.Recipients) { <div>@r.Email</div> }</details></td>
+                <td>@s.EndDate?.Vn()</td><td><span class="badge text-bg-@color">@text</span> @s.StatusNote</td>
+                <td class="actions"><button class="btn btn-outline-@(on ? "danger" : "primary") btn-sm" data-bs-toggle="modal" data-bs-target="#confirm" data-action="/Admin/Subscriptions/SetStatus/@s.SubscriptionId?active=@(on ? "false" : "true")" data-title="@(on ? "Tắt" : "Bật") gói của @s.User.FullName?" data-button="@(on ? "Tắt gói" : "Bật gói")" data-reason="1">@(on ? "Tắt" : "Bật")</button></td></tr>
+        }</tbody>
+    </table></div>
+}
+<partial name="_Pager" model="Model" />

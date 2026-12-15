@@ -1,0 +1,21 @@
+@model PagedList<CardTransaction>
+@{ ViewData["Title"] = "Giao dịch gửi"; var q = Context.Request.Query; }
+<form class="filters">
+    <label>Từ ngày<input class="form-control" type="date" name="from" value="@q["from"]"></label>
+    <label>Đến ngày<input class="form-control" type="date" name="to" value="@q["to"]"></label>
+    <label>Trạng thái<select class="form-select" name="status"><option value="">Tất cả</option><option value="Sent" selected="@(q["status"] == "Sent")">Đã gửi</option><option value="Failed" selected="@(q["status"] == "Failed")">Lỗi</option></select></label>
+    <label>Nguồn<select class="form-select" name="source"><option value="">Tất cả</option><option value="manual" selected="@(q["source"] == "manual")">Thủ công</option><option value="auto" selected="@(q["source"] == "auto")">Subscription</option></select></label>
+    <label>Email<input class="form-control" type="search" name="q" value="@q["q"]"></label>
+    <button class="btn btn-outline-primary">Lọc</button>
+</form>
+<div class="table-responsive"><table class="table">
+    <thead><tr><th>Thời gian</th><th>Người gửi</th><th>Người nhận</th><th>Mẫu</th><th>Nguồn</th><th>Trạng thái</th></tr></thead>
+    <tbody>@foreach (var t in Model)
+    {
+        var (text, color) = t.Status.Label();
+        <tr><td>@t.SentAt.Vn()</td><td>@t.Card.Sender.FullName</td><td>@t.RecipientEmail</td><td>@t.Card.Template.Title</td><td>@(t.Card.SubscriptionId is null ? "Thủ công" : "Subscription")</td>
+            <td><span class="badge text-bg-@color">@text</span> @t.ErrorMessage</td></tr>
+    }</tbody>
+</table></div>
+<p>@Model.Total giao dịch</p>
+<partial name="_Pager" model="Model" />

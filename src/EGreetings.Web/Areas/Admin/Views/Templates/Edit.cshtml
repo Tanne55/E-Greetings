@@ -1,0 +1,16 @@
+@model TemplateForm
+@{ ViewData["Title"] = Model.TemplateId == 0 ? "Thêm mẫu thiệp" : "Sửa mẫu thiệp"; }
+<form method="post" enctype="multipart/form-data" class="panel" style="max-width:640px">
+    <input type="hidden" asp-for="TemplateId">
+    <div class="mb-3"><label asp-for="Title" class="req">Tiêu đề</label><input asp-for="Title" class="form-control" placeholder="Bánh kem và nến"><span asp-validation-for="Title"></span></div>
+    <div class="mb-3"><label asp-for="CategoryId" class="req">Danh mục</label><select asp-for="CategoryId" asp-items="ViewBag.Categories" class="form-select"><option value="0">Chọn danh mục</option></select><span asp-validation-for="CategoryId"></span></div>
+    <div class="mb-3">
+        <label asp-for="Image" class="@(Model.TemplateId == 0 ? "req" : "")">Ảnh</label>
+        @if (!string.IsNullOrEmpty(Model.ImagePath)) { <img class="thumb d-block mb-2" src="@Files.Url(Model.ImagePath)" alt="Ảnh hiện tại"> }
+        <input asp-for="Image" class="form-control" accept=".jpg,.jpeg,.png"><span asp-validation-for="Image"></span>
+        <div class="form-text">JPG hoặc PNG tỉ lệ 3:4, tối đa 2 MB.</div>
+    </div>
+    <div class="mb-3"><label asp-for="DefaultMessage">Lời chúc mặc định</label><textarea asp-for="DefaultMessage" class="form-control" rows="4"></textarea><span asp-validation-for="DefaultMessage"></span></div>
+    <label class="form-check mb-3"><input asp-for="IsActive" class="form-check-input"> Hiện trên trang công khai</label>
+    <button class="btn btn-primary">Lưu</button> <a class="btn btn-link" asp-action="Index" asp-route-id="">Huỷ</a>
+</form>
