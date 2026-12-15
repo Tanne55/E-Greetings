@@ -1,0 +1,10 @@
+@model string
+@inject Microsoft.AspNetCore.Identity.SignInManager<AppUser> SignIn
+@* Nút chỉ hiện khi đã cấu hình khoá Google *@
+@foreach (var provider in await SignIn.GetExternalAuthenticationSchemesAsync())
+{
+    <form method="post" asp-controller="Account" asp-action="ExternalLogin" asp-route-returnUrl="@Model">
+        <button class="btn btn-outline-dark w-100" name="provider" value="@provider.Name">Tiếp tục với @provider.DisplayName</button>
+    </form>
+    <p class="or">hoặc dùng email</p>
+}
