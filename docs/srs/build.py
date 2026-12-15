@@ -1,7 +1,9 @@
-"""Ghép SRS thành Word từ srs.vi.md / srs.en.md, schema.json, data.py và ảnh trong img/.
-Chạy: python docs/srs/build.py   ->  E-Greetings_SRS_VI.docx và E-Greetings_SRS_EN.docx ở thư mục gốc.
+"""Ghép tài liệu Word từ các file .md, schema.json, data.py và ảnh trong img/.
+Chạy: python docs/srs/build.py                    ->  E-Greetings_SRS_VI.docx và E-Greetings_SRS_EN.docx ở thư mục gốc.
+      python docs/srs/build.py --doc user-guide   ->  tài liệu khác, xem bảng DOCS.
+      python docs/srs/build.py --doc all          ->  mọi tài liệu.
 """
-import copy, json, re, sys
+import argparse, copy, json, re
 from pathlib import Path
 from docx import Document
 from docx.enum.section import WD_SECTION
@@ -26,6 +28,36 @@ TX = {
             db=["Column", "Type", "Null", "Constraints", "Description"], yes="Yes", no="No", lang="en-US")}
 
 
+# Tên file .md -> (tên trong file Word, tiêu đề phụ VI, tiêu đề phụ EN)
+DOCS = {
+ "srs": ("SRS", TX["vi"]["sub"], TX["en"]["sub"]),
+ "user-guide": ("UserGuide", "Hướng dẫn sử dụng", "User Guide"),
+ "install-guide": ("InstallationGuide", "Hướng dẫn cài đặt", "Installation Guide"),
+ "report": ("ProjectReport", "Báo cáo dự án", "Project Report"),
+}
+
+
+def section(text, number):
+    """Lấy một mục theo số (ví dụ 7 hoặc 11.1) trong file .md, gồm cả dòng tiêu đề và các mục con."""
+    lines = text.splitlines(); start = next(i for i, l in enumerate(lines) if re.match(rf"#+ {re.escape(number)}\.? ", l))
+    level = len(lines[start].split(" ")[0]); end = next((i for i in range(start + 1, len(lines)) if re.match(rf"#{{1,{level}}} ", lines[i])), len(lines))
+    return lines[start:end]
+
+
+def load(name, lang):
+    """Đọc file .md, thay [[include:file#mục]] bằng nội dung thật để không phải chép tay.
+    Thêm + ở cuối để giữ tiêu đề của mục và hạ mọi tiêu đề xuống một cấp."""
+    out = []
+    for l in (HERE / f"{name}.{lang}.md").read_text(encoding="utf-8").splitlines():
+        if not (m := re.fullmatch(r"\[\[include:([\w-]+)(?:#([\d.]+))?(\+?)\]\]", l)): out.append(l); continue
+        part = load(m[1], lang)
+        if m[2]: part = section("\n".join(part), m[2])
+        if m[3]: part = [re.sub(r"^(#+) ", r"#\1 ", x) for x in part]
+        elif m[2]: part = part[1:]
+        out += part
+    return out
+
+
 def el(tag, **attrs):
     e = OxmlElement(tag)
     for k, v in attrs.items(): e.set(qn("w:" + k), str(v))
@@ -43,8 +75,9 @@ def field(p, code, text=""):
 
 
 class Book:
-    def __init__(self, lang):
-        self.lang, self.i, self.t, self.figs = lang, 0 if lang == "vi" else 1, TX[lang], 0
+    def __init__(self, lang, doc="srs"):
+        self.lang, self.i, self.doc, self.figs = lang, 0 if lang == "vi" else 1, doc, 0
+        self.t = TX[lang] | {"sub": DOCS[doc][1 + self.i]}
         self.d = Document(); d = self.d
         s = d.sections[0]; s.page_width, s.page_height = Inches(8.5), Inches(11)
         s.left_margin = s.right_margin = s.top_margin = s.bottom_margin = Inches(1)
@@ -99,11 +132,18 @@ class Book:
         pr = p._p.get_or_add_pPr(); n = OxmlElement("w:numPr"); n.append(el("w:ilvl", val=0)); n.append(el("w:numId", val=num)); pr.insert(0, n)
         self.rich(p, text)
 
+    def command(self, text):
+        """Dòng lệnh để gõ vào PowerShell: chữ đều, nền xám. Trong file .md là dòng lùi vào 4 dấu cách."""
+        p = self.d.add_paragraph(); f = p.paragraph_format; f.left_indent = Inches(.3); f.space_after = Pt(6); f.line_spacing = 1
+        r = p.add_run(text); r.font.name = "Consolas"; r.font.size = Pt(9.5); p._p.get_or_add_pPr().append(el("w:shd", val="clear", color="auto", fill="F1F3F5"))
+
     def table(self, rows, size=9.5, mono=()):
         n = max(map(len, rows)); rows = [r + [""] * (n - len(r)) for r in rows]
+        # Tên dài kiểu a_b_c (tên test) được phép xuống dòng sau dấu gạch dưới, nếu không nó chiếm hết bảng
+        rows = [[re.sub(r"\w{25,}", lambda m: m[0].replace("_", "_\u200b"), c) for c in r] for r in rows]
         # Cột rộng theo lượng chữ, nhưng không hẹp hơn từ dài nhất
         clean = [[re.sub(r"[*`]", "", c) for c in r] for r in rows]
-        need = [max(len(w) for r in clean for w in re.split(r"[ \n]", r[c]) or [""]) * size * .0078 + .2 for c in range(n)]
+        need = [max(len(w) for r in clean for w in re.split("[ \n\u200b]", r[c]) or [""]) * size * .0078 + .2 for c in range(n)]
         # Chia dần phần còn dư, mỗi lần cho cột làm bảng thấp đi nhiều nhất
         widths = [w * min(1, W / sum(need)) for w in need]; text = [[len(x) * size * .0072 for x in r] for r in clean]; step = (W - sum(widths)) / 80
         def height(c, w): return sum(max(1, r[c] / (w - .15)) ** 2 for r in text)
@@ -198,7 +238,7 @@ class Book:
 
     def build(self):
         self.cover(); rows, num, first = [], None, True
-        lines = (HERE / f"srs.{self.lang}.md").read_text(encoding="utf-8").splitlines() + [""]
+        lines = load(self.doc, self.lang) + [""]
         def flush():
             if rows: self.table(list(rows)); rows.clear()
         for l in lines:
@@ -207,11 +247,12 @@ class Book:
                 for n, (wk, vi, en, who, a, b, st) in enumerate(TASKS, 1): rows.append([str(n), str(wk), (vi, en)[self.i], who if isinstance(who, str) else who[self.i], a, b, st[self.i]])
                 continue
             flush()
-            if not l.startswith("1. "): num = None
+            if not l.startswith(("1. ", "    ")): num = None
             if not l: continue
             if m := re.match(r"(#+) (.+)", l):
                 h = self.d.add_heading(m[2], len(m[1]))
                 if first: h.paragraph_format.page_break_before, first = True, False   # chỉ mục 1 sang trang mới, sau mục lục
+            elif l.startswith("    "): self.command(l.strip())
             elif l.startswith("- "): self.item(l[2:], self.bn)
             elif l.startswith("1. "): num = num or self.newnum(self.number); self.item(l[3:], num)
             elif m := re.match(r"!\[(.+)\]\((.+)\)", l): self.picture(m[2], m[1])
@@ -221,7 +262,7 @@ class Book:
                 p = self.d.add_paragraph(); self.rich(p, l)
                 if re.fullmatch(r"\*\*.+\*\*", l): p.paragraph_format.keep_with_next = True; p.paragraph_format.space_before = Pt(6); p.paragraph_format.space_after = Pt(3)
         c = self.d.core_properties; c.title = f"E-Greetings – {self.t['sub']}"; c.author = "Nguyễn Duy Tân, Phạm Thanh Nhân, Phan Thị Phương Trúc"; c.language = self.t["lang"]; c.comments = ""
-        out = ROOT / f"E-Greetings_SRS_{self.lang.upper()}.docx"; self.d.save(out); return out
+        out = ROOT / f"E-Greetings_{DOCS[self.doc][0]}_{self.lang.upper()}.docx"; self.d.save(out); return out
 
     @property
     def bn(self):
@@ -230,4 +271,6 @@ class Book:
 
 
 if __name__ == "__main__":
-    for lang in sys.argv[1:] or ("vi", "en"): print(Book(lang).build())
+    ap = argparse.ArgumentParser(); ap.add_argument("lang", nargs="*", default=["vi", "en"]); ap.add_argument("--doc", default="srs", choices=[*DOCS, "all"]); a = ap.parse_args()
+    for doc in DOCS if a.doc == "all" else [a.doc]:
+        for lang in a.lang: print(Book(lang, doc).build())
