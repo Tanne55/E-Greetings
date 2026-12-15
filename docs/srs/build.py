@@ -46,13 +46,13 @@ def section(text, number):
 
 def load(name, lang):
     """Đọc file .md, thay [[include:file#mục]] bằng nội dung thật để không phải chép tay.
-    Thêm + ở cuối để giữ tiêu đề của mục và hạ mọi tiêu đề xuống một cấp."""
+    Thêm + ở cuối để giữ tiêu đề của mục, đưa nó về cấp 2 và hạ các mục con theo."""
     out = []
     for l in (HERE / f"{name}.{lang}.md").read_text(encoding="utf-8").splitlines():
         if not (m := re.fullmatch(r"\[\[include:([\w-]+)(?:#([\d.]+))?(\+?)\]\]", l)): out.append(l); continue
         part = load(m[1], lang)
         if m[2]: part = section("\n".join(part), m[2])
-        if m[3]: part = [re.sub(r"^(#+) ", r"#\1 ", x) for x in part]
+        if m[3]: down = "#" * max(0, 2 - part[0].index(" ")); part = [down + x if re.match("#+ ", x) else x for x in part]
         elif m[2]: part = part[1:]
         out += part
     return out
@@ -229,12 +229,16 @@ class Book:
             p = d.add_paragraph(); p.alignment = AL.CENTER; p.paragraph_format.space_before = Pt(before); r = p.add_run(text); r.font.size = Pt(size); r.bold = size > 12
             if color: r.font.color.rgb = color
         d.add_paragraph().paragraph_format.space_after = Pt(60); self.table([list(r) for r in t["team"]], 11)
-        d.add_paragraph().add_run().add_break(WD_BREAK.PAGE)
-        p = d.add_paragraph(); r = p.add_run(t["toc"]); r.bold = True; r.font.size = Pt(16); r.font.color.rgb = PINK
-        field(d.add_paragraph(), r'TOC \o "1-2" \h \z \u', "…")
+        if self.doc != "report": self.toc()     # báo cáo đặt mục lục sau Certificate, bằng lệnh [[toc]]
         s = d.sections[0]; s.different_first_page_header_footer = True
         p = s.footer.paragraphs[0]; p.alignment = AL.RIGHT; p.add_run(f"E-Greetings · {t['page']} "); field(p, "PAGE", "1")
         for r in p.runs: r.font.size = Pt(9)
+
+    def toc(self):
+        """Mục lục ở trang riêng; Word điền số trang khi chạy finalize.ps1."""
+        self.d.add_paragraph().add_run().add_break(WD_BREAK.PAGE)
+        p = self.d.add_paragraph(); r = p.add_run(self.t["toc"]); r.bold = True; r.font.size = Pt(16); r.font.color.rgb = PINK
+        field(self.d.add_paragraph(), r'TOC \o "1-2" \h \z \u', "…")
 
     def build(self):
         self.cover(); rows, num, first = [], None, True
@@ -251,13 +255,14 @@ class Book:
             if not l: continue
             if m := re.match(r"(#+) (.+)", l):
                 h = self.d.add_heading(m[2], len(m[1]))
-                if first: h.paragraph_format.page_break_before, first = True, False   # chỉ mục 1 sang trang mới, sau mục lục
+                # Mục 1 sang trang mới, sau mục lục. Báo cáo thì mỗi phần lớn một trang mới
+                if first or self.doc == "report" and len(m[1]) == 1: h.paragraph_format.page_break_before, first = True, False
             elif l.startswith("    "): self.command(l.strip())
             elif l.startswith("- "): self.item(l[2:], self.bn)
             elif l.startswith("1. "): num = num or self.newnum(self.number); self.item(l[3:], num)
             elif m := re.match(r"!\[(.+)\]\((.+)\)", l): self.picture(m[2], m[1])
             elif m := re.match(r"\[\[(\w+):?(.*)\]\]", l):
-                {"db": self.dbtable, "pair": lambda a: self.pair(*a.split("|")), "dbml": lambda a: self.dbml()}[m[1]](m[2])
+                {"db": self.dbtable, "pair": lambda a: self.pair(*a.split("|")), "dbml": lambda a: self.dbml(), "toc": lambda a: self.toc()}[m[1]](m[2])
             else:
                 p = self.d.add_paragraph(); self.rich(p, l)
                 if re.fullmatch(r"\*\*.+\*\*", l): p.paragraph_format.keep_with_next = True; p.paragraph_format.space_before = Pt(6); p.paragraph_format.space_after = Pt(3)
