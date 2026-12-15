@@ -1,0 +1,12 @@
+@model int
+@{
+    var (title, text) = Model switch
+    {
+        404 => ("Không tìm thấy trang", "Trang đã bị gỡ hoặc địa chỉ chưa đúng."),
+        403 => ("Bạn không có quyền vào trang này", "Hãy đăng nhập bằng tài khoản phù hợp."),
+        429 => ("Bạn thao tác hơi nhanh", "Vui lòng đợi một phút rồi thử lại."),
+        _ => ("Có lỗi xảy ra", "Hệ thống đã ghi nhận lỗi. Vui lòng thử lại sau.")
+    };
+    ViewData["Title"] = title;
+}
+<div class="narrow text-center py-5"><h1>@title</h1><p>@text</p><a class="btn btn-primary" href="/">Về trang chủ</a></div>

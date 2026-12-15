@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head><partial name="_Head" /></head>
+<body class="d-flex flex-column min-vh-100">
+<header class="navbar navbar-expand-lg sticky-top site-header">
+    <div class="container">
+        <a class="navbar-brand" href="/">E‑Greetings</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu" aria-label="Mở menu"><span class="navbar-toggler-icon"></span></button>
+        <nav class="collapse navbar-collapse" id="menu">
+            <ul class="navbar-nav me-auto">
+                <li class="nav-item"><a class="nav-link" href="/">Trang chủ</a></li>
+                @await Component.InvokeAsync("CategoryMenu")
+                <li class="nav-item"><a class="nav-link" href="/Subscribe">Subscribe</a></li>
+                <li class="nav-item"><a class="nav-link" href="/Feedback">Phản hồi</a></li>
+            </ul>
+            <ul class="navbar-nav align-items-lg-center">
+                @if (User.Identity!.IsAuthenticated)
+                {
+                    if (User.IsInRole(DbSeeder.AdminRole))
+                    {
+                        <li class="nav-item"><a class="nav-link" href="/Admin">Quản trị</a></li>
+                    }
+                    <li class="nav-item"><span class="nav-link text-truncate user-name">@User.FindFirstValue(AppSignInManager.FullNameClaim)</span></li>
+                    <li class="nav-item"><form method="post" asp-area="" asp-controller="Account" asp-action="Logout"><button class="nav-link">Đăng xuất</button></form></li>
+                }
+                else
+                {
+                    <li class="nav-item"><a class="nav-link" href="/Account/Login">Đăng nhập</a></li>
+                    <li class="nav-item"><a class="btn btn-outline-primary btn-sm ms-lg-2" href="/Account/Register">Đăng ký</a></li>
+                }
+            </ul>
+        </nav>
+    </div>
+</header>
+@RenderSection("Banner", required: false)
+<main class="container flex-grow-1 py-4">@RenderBody()</main>
+<footer class="site-footer">
+    <div class="container row row-cols-1 row-cols-md-3 g-4 mx-auto">
+        <div><strong>E‑Greetings</strong><p class="mb-0">Thiệp điện tử cho sinh nhật, đám cưới, năm mới và các dịp lễ.</p></div>
+        <div><strong>Liên kết</strong><br><a href="/">Trang chủ</a><br><a href="/Subscribe">Gói Subscribe</a></div>
+        <div><strong>Liên hệ</strong><br><a href="/Feedback">Gửi phản hồi cho chúng tôi</a></div>
+    </div>
+</footer>
+<partial name="_Foot" />
+@RenderSection("Scripts", required: false)
+</body>
+</html>

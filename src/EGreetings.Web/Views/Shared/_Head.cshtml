@@ -1,0 +1,9 @@
+@* Phần <head> dùng chung cho trang công khai và trang quản trị *@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>@(ViewData["Title"] is string title ? $"{title} – E-Greetings" : "E-Greetings – Thiệp điện tử")</title>
+<link rel="icon" href="~/img/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css">
+<link rel="stylesheet" href="~/css/site.css" asp-append-version="true">

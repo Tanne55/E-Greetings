@@ -1,0 +1,18 @@
+@model List<Category>
+@* Ba dịp đầu hiện thẳng trên menu, các dịp còn lại gom vào "Lễ hội" *@
+@foreach (var c in Model.Take(3))
+{
+    <li class="nav-item"><a class="nav-link" href="/Category/@c.Slug">@c.Name</a></li>
+}
+@if (Model.Count > 3)
+{
+    <li class="nav-item dropdown">
+        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">Lễ hội</a>
+        <ul class="dropdown-menu">
+            @foreach (var c in Model.Skip(3))
+            {
+                <li><a class="dropdown-item" href="/Category/@c.Slug">@c.Name</a></li>
+            }
+        </ul>
+    </li>
+}

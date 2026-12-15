@@ -1,0 +1,39 @@
+@model List<Category>
+@{
+    // Banner giới thiệu dịp gần nhất còn mẫu thiệp; không có thì lấy danh mục đầu tiên
+    var next = Model.Select(c => (Category: c, Date: OccasionPicker.Next(c.EventDay, c.EventMonth, Clock.Today)))
+        .Where(x => x.Date is not null).OrderBy(x => x.Date).FirstOrDefault();
+    var featured = next.Category ?? Model.FirstOrDefault();
+    var days = next.Date is { } d ? d.DayNumber - Clock.Today.DayNumber : -1;
+}
+@section Banner {
+    <section class="hero">
+        <div class="container">
+            <div class="hero-text">
+                <h1>Một tấm thiệp, đúng lời bạn muốn nói</h1>
+                <p>Chọn mẫu, viết lời nhắn, thêm ảnh hoặc video rồi gửi thẳng vào hộp thư người nhận.</p>
+                @if (featured is not null)
+                {
+                    <a class="btn btn-primary btn-lg" href="/Category/@featured.Slug">Xem thiệp @featured.Name</a>
+                    if (days >= 0) { <p class="hero-note">@(days == 0 ? $"Hôm nay là {featured.Name}" : $"{featured.Name} còn {days} ngày nữa")</p> }
+                }
+            </div>
+            @if (featured is not null)
+            {
+                <div class="hero-cards" aria-hidden="true">
+                    @foreach (var t in featured.Templates.Take(3)) { <img src="@Files.Url(t.ImagePath)" alt="" width="300" height="400"> }
+                </div>
+            }
+        </div>
+    </section>
+}
+@foreach (var c in Model)
+{
+    <section class="mb-5">
+        <div class="d-flex justify-content-between align-items-baseline mb-3">
+            <h2 class="mb-0">@c.Name</h2>
+            <a href="/Category/@c.Slug">Xem tất cả</a>
+        </div>
+        <partial name="_TemplateGrid" model="c.Templates" />
+    </section>
+}

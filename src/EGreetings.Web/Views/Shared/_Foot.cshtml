@@ -1,0 +1,20 @@
+@* Thông báo góc phải (tự ẩn sau 4 giây) và các thư viện JavaScript *@
+<div class="toast-container position-fixed top-0 end-0 p-3" aria-live="polite">
+    @foreach (var (key, color) in new[] { ("Success", "success"), ("Error", "danger") })
+    {
+        if (TempData[key] is string text)
+        {
+            <div class="toast text-bg-@color border-0" role="status" data-bs-delay="4000">
+                <div class="d-flex">
+                    <div class="toast-body">@text</div>
+                    <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Đóng"></button>
+                </div>
+            </div>
+        }
+    }
+</div>
+<script src="~/lib/jquery/dist/jquery.min.js"></script>
+<script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+<script src="~/lib/jquery-validation/dist/jquery.validate.min.js"></script>
+<script src="~/lib/jquery-validation-unobtrusive/dist/jquery.validate.unobtrusive.min.js"></script>
+<script src="~/js/site.js" asp-append-version="true"></script>

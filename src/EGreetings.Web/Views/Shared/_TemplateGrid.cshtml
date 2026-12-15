@@ -1,0 +1,13 @@
+@model IEnumerable<Template>
+@* Lưới thẻ mẫu thiệp, ảnh tỉ lệ 3:4 *@
+<div class="row row-cols-2 row-cols-md-3 row-cols-lg-4 g-3 g-md-4">
+    @foreach (var t in Model)
+    {
+        <div class="col">
+            <a class="template-card" href="/Template/@t.TemplateId">
+                <img src="@Files.Url(t.ImagePath)" alt="" loading="lazy" width="300" height="400">
+                <span>@t.Title</span>
+            </a>
+        </div>
+    }
+</div>

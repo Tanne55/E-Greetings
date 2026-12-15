@@ -1,0 +1,16 @@
+@model Template
+@{ ViewData["Title"] = Model.Title; List<Template> others = ViewBag.Others; }
+<div class="row g-4 g-lg-5 mb-5">
+    <div class="col-md-5"><img class="card-image" src="@Files.Url(Model.ImagePath)" alt="@Model.Title" width="600" height="800"></div>
+    <div class="col-md-7">
+        <a href="/Category/@Model.Category.Slug">@Model.Category.Name</a>
+        <h1 class="mt-1">@Model.Title</h1>
+        <blockquote class="default-message">@Model.DefaultMessage</blockquote>
+        <a class="btn btn-primary btn-lg" href="/Card/Personalize/@Model.TemplateId">Dùng mẫu này</a>
+    </div>
+</div>
+@if (others.Count > 0)
+{
+    <h2 class="mb-3">Mẫu cùng danh mục</h2>
+    <partial name="_TemplateGrid" model="others" />
+}

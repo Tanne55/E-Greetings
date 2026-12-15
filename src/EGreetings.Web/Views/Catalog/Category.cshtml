@@ -1,0 +1,15 @@
+@model PagedList<Template>
+@{ Category category = ViewBag.Category; string? q = ViewBag.Query; ViewData["Title"] = "Thiệp " + category.Name; }
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+    <div><h1 class="mb-1">@category.Name</h1><p class="mb-0">@category.Description</p></div>
+    <form class="d-flex gap-2" role="search">
+        <input class="form-control" type="search" name="q" value="@q" placeholder="Tìm theo tên mẫu" aria-label="Tìm mẫu thiệp">
+        <button class="btn btn-outline-primary">Tìm</button>
+    </form>
+</div>
+@if (Model.Count == 0)
+{
+    <p>@(string.IsNullOrWhiteSpace(q) ? "Danh mục này chưa có mẫu thiệp." : $"Không có mẫu nào khớp “{q}”.") <a href="/Category/@category.Slug">Xem tất cả mẫu</a></p>
+}
+<partial name="_TemplateGrid" model="Model" />
+<partial name="_Pager" model="Model" />
