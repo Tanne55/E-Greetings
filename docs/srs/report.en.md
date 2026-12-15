@@ -104,7 +104,7 @@ The project lasts 22 days, split into 4 weeks. Each week ends with a milestone t
 | NFR-09 | TC06.3, storage failure tests | Passed |
 | NFR-10 | Report test by Vietnam day | Passed |
 | NFR-11 | Test that every method has a comment; one-line methods share the comment of their class | Passed |
-| NFR-12 | Installed from a new copy by following the Installation Guide, Windows 11 | Passed; the test computer still has Runtime 10.0.12, not checked with 10.0.16 |
+| NFR-12 | Installed from a new copy by following the Installation Guide, Windows 11 | Passed with Runtime 10.0.16 |
 | NFR-13 | Webhook tests with right and wrong keys | Passed |
 ## Documents and deliverables
 | Item | Status on 15/12/2026 |

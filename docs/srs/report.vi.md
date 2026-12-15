@@ -104,7 +104,7 @@ Dự án kéo dài 22 ngày, chia thành 4 tuần. Mỗi tuần kết thúc bằ
 | NFR-09 | TC06.3, test kho ảnh lỗi | Đạt |
 | NFR-10 | Test báo cáo theo ngày Việt Nam | Đạt |
 | NFR-11 | Test mọi hàm có comment; hàm một dòng dùng chung comment của lớp | Đạt |
-| NFR-12 | Cài theo Installation Guide trên bản tải mới, Windows 11 | Đạt; máy test còn dùng Runtime 10.0.12, chưa kiểm tra với 10.0.16 |
+| NFR-12 | Cài theo Installation Guide trên bản tải mới, Windows 11 | Đạt với Runtime 10.0.16 |
 | NFR-13 | Test webhook với khoá đúng và sai | Đạt |
 ## Tài liệu và sản phẩm nộp
 | Mục | Trạng thái ngày 15/12/2026 |
