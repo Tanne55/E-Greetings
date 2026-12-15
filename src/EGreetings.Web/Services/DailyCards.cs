@@ -80,6 +80,7 @@ public class DailyCardRunner(AppDbContext db, VnClock clock, SubscriptionService
 /// <summary>Bộ lập lịch chạy cùng ứng dụng, gọi DailyCardRunner mỗi 15 phút.</summary>
 public class DailyCardJob(IServiceScopeFactory scopes, ILogger<DailyCardJob> log) : BackgroundService
 {
+    /// <summary>Chạy ngay khi khởi động rồi lặp lại theo chu kỳ. Một lượt bị lỗi chỉ ghi log, lượt sau vẫn chạy.</summary>
     protected override async Task ExecuteAsync(CancellationToken ct)
     {
         using var timer = new PeriodicTimer(TimeSpan.FromMinutes(15));

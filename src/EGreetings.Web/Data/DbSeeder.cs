@@ -46,6 +46,7 @@ public class DbSeeder(AppDbContext db, UserManager<AppUser> users, RoleManager<I
         await users.AddToRoleAsync(admin, AdminRole);
     }
 
+    /// <summary>6 danh mục và 24 mẫu thiệp ban đầu. Ba giá trị sau slug là ngày, tháng của dịp (null nếu không cố định) và mô tả.</summary>
     private static List<Category> Categories() =>
     [
         Make(1, "Sinh nhật", "sinh-nhat", null, null, "Lời chúc tuổi mới cho người thân yêu",

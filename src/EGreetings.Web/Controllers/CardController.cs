@@ -17,6 +17,7 @@ public class CardController(AppDbContext db, CardService cards, IFileStorage sto
 {
     private const int MaxRecipients = 10;
 
+    /// <summary>UC05: mở form cá nhân hoá, điền sẵn lời chúc của mẫu và tiêu đề có tên người gửi.</summary>
     public async Task<IActionResult> Personalize(int id)
     {
         if (await FindAsync(id) is not { } template) return NotFound();

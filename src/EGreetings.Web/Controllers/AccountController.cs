@@ -56,6 +56,7 @@ public class AccountController(UserManager<AppUser> users, SignInManager<AppUser
         return View(form);
     }
 
+    /// <summary>Đăng xuất chỉ nhận POST, để một liên kết ở trang khác không thể tự đăng xuất người dùng.</summary>
     [HttpPost]
     public async Task<IActionResult> Logout()
     {
@@ -138,6 +139,7 @@ public class AccountController(UserManager<AppUser> users, SignInManager<AppUser
     }
 
     public IActionResult AccessDenied() => Forbidden();
+    /// <summary>Trang báo không đủ quyền, giữ đúng mã HTTP 403 thay vì 200.</summary>
     private ViewResult Forbidden()
     {
         Response.StatusCode = StatusCodes.Status403Forbidden;

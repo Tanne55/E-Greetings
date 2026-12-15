@@ -22,6 +22,7 @@ public class FakeTime : TimeProvider
 public class FakeMailer : IMailer
 {
     public List<MimeMessage> Sent { get; } = [];
+    /// <summary>Giả lập một hộp thư hỏng để thử trường hợp gửi lỗi.</summary>
     public Task SendAsync(MimeMessage message, CancellationToken ct = default)
     {
         if (message.To.Mailboxes.First().Address.StartsWith("fail")) throw new InvalidOperationException("Hộp thư không tồn tại");
@@ -65,6 +66,7 @@ public class AppFixture : WebApplicationFactory<Program>
         return await action(scope.ServiceProvider.GetRequiredService<TService>());
     }
 
+    /// <summary>Mỗi test dùng một tài khoản mới nên không ảnh hưởng nhau.</summary>
     public async Task<AppUser> NewUser(string? email = null, string password = "matkhau123")
     {
         email ??= $"u{Guid.NewGuid():N}@x.com";
@@ -98,9 +100,11 @@ public class AppFixture : WebApplicationFactory<Program>
 
     public static string Emails(int count) => string.Join("\n", Enumerable.Range(1, count).Select(i => $"r{i}@x.com"));
 
+    /// <summary>Đọc lại gói từ CSDL cùng các khoản thanh toán để kiểm tra kết quả.</summary>
     public Task<Subscription> Package(int id) => Run<AppDbContext, Subscription>(db =>
         db.Subscriptions.Include(s => s.Payments).Include(s => s.Recipients).SingleAsync(s => s.SubscriptionId == id));
 
+    /// <summary>Xóa CSDL tạm sau khi mọi test chạy xong.</summary>
     public override async ValueTask DisposeAsync()
     {
         await Run<AppDbContext, bool>(db => db.Database.EnsureDeletedAsync());

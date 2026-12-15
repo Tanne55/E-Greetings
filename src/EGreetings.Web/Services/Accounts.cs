@@ -16,6 +16,7 @@ public class AppSignInManager(UserManager<AppUser> users, IHttpContextAccessor c
 
     public override async Task<bool> CanSignInAsync(AppUser user) => user.IsActive && await base.CanSignInAsync(user);
 
+    /// <summary>Cất họ tên vào phiên đăng nhập để thanh menu và form không phải đọc lại CSDL.</summary>
     public override async Task<ClaimsPrincipal> CreateUserPrincipalAsync(AppUser user)
     {
         var principal = await base.CreateUserPrincipalAsync(user);
@@ -56,6 +57,7 @@ public class ExternalLoginService(UserManager<AppUser> users)
         return user;
     }
 
+    /// <summary>Identity báo lỗi qua kết quả trả về chứ không ném; ném ra ở đây để không đi tiếp với tài khoản tạo dở.</summary>
     private static void Check(IdentityResult result)
     {
         if (!result.Succeeded) throw new InvalidOperationException(string.Join("; ", result.Errors.Select(e => e.Description)));
@@ -65,6 +67,7 @@ public class ExternalLoginService(UserManager<AppUser> users)
 /// <summary>Identity có sẵn luật "phải có số" nhưng không có luật "phải có chữ", nên bổ sung ở đây.</summary>
 public class LetterPasswordValidator : IPasswordValidator<AppUser>
 {
+    /// <summary>Chấp nhận mọi chữ cái Unicode, kể cả chữ tiếng Việt có dấu.</summary>
     public Task<IdentityResult> ValidateAsync(UserManager<AppUser> manager, AppUser user, string? password) => Task.FromResult(
         password?.Any(char.IsLetter) == true ? IdentityResult.Success
             : IdentityResult.Failed(new IdentityError { Code = "PasswordRequiresLetter", Description = "Mật khẩu phải có ít nhất một chữ cái." }));

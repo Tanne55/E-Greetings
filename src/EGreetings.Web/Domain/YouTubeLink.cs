@@ -8,7 +8,7 @@ public static partial class YouTubeLink
     // Bắt buộc đúng tên miền YouTube; mã video luôn gồm 11 ký tự chữ, số, gạch ngang, gạch dưới.
     [GeneratedRegex(@"^https?://(?:(?:www\.|m\.)?youtube\.com/(?:watch\?(?:[^#\s]*&)?v=|shorts/|embed/)|youtu\.be/)([\w-]{11})(?:[?&#/].*)?$",
         RegexOptions.IgnoreCase | RegexOptions.ECMAScript)]
-    private static partial Regex Pattern();
+    private static partial Regex Pattern(); // mã video luôn dài 11 ký tự
 
     /// <summary>Trả về mã video, hoặc null nếu không phải link YouTube.</summary>
     public static string? GetVideoId(string? url)

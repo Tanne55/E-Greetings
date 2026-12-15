@@ -74,6 +74,7 @@ public class SubscriptionService(AppDbContext db, VnClock clock)
         return null;
     }
 
+    /// <summary>Mỗi người chỉ được có một gói đang mở, nên phải kiểm tra trước khi bật một gói cũ.</summary>
     public Task<bool> HasOtherOpenAsync(Subscription sub) => db.Subscriptions.AnyAsync(s =>
         s.UserId == sub.UserId && s.SubscriptionId != sub.SubscriptionId && s.Status != SubscriptionStatus.Inactive);
 

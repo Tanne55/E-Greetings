@@ -13,6 +13,7 @@ namespace EGreetings.Web.Controllers;
 /// <summary>SC01 Trang chủ và trang báo lỗi.</summary>
 public class HomeController(AppDbContext db) : AppController
 {
+    /// <summary>Mỗi danh mục đang hiện có ít nhất một mẫu thì lấy 4 mẫu mới nhất.</summary>
     public async Task<IActionResult> Index()
     {
         var categories = await db.Categories.Where(c => c.IsActive && c.Templates.Any(t => t.IsActive)).OrderBy(c => c.DisplayOrder)
@@ -28,6 +29,7 @@ public class HomeController(AppDbContext db) : AppController
 /// <summary>SC02 Thiệp theo dịp và SC03 Chi tiết mẫu.</summary>
 public class CatalogController(AppDbContext db) : AppController
 {
+    /// <summary>UC03: các mẫu đang hiện của một dịp, tìm theo tiêu đề, 12 mẫu mỗi trang. Danh mục đã ẩn trả về 404.</summary>
     [HttpGet("/Category/{slug}")]
     public async Task<IActionResult> Category(string slug, string? q, int page = 1)
     {
@@ -40,6 +42,7 @@ public class CatalogController(AppDbContext db) : AppController
         return View(await PagedList<Template>.CreateAsync(templates.OrderByDescending(t => t.CreatedAt).ThenBy(t => t.TemplateId), page, 12));
     }
 
+    /// <summary>UC04: chi tiết mẫu kèm tối đa 4 mẫu khác cùng dịp.</summary>
     [HttpGet("/Template/{id:int}")]
     public async Task<IActionResult> Template(int id)
     {
@@ -62,6 +65,7 @@ public class FeedbackController(AppDbContext db) : AppController
         FullName = User.FindFirstValue(AppSignInManager.FullNameClaim) ?? "", Email = User.FindFirstValue(ClaimTypes.Email) ?? ""
     });
 
+    /// <summary>UC07: lưu phản hồi. Khách chưa đăng nhập thì UserId để trống.</summary>
     [HttpPost, EnableRateLimiting("forms")]
     public async Task<IActionResult> Index(FeedbackForm form)
     {
@@ -76,6 +80,7 @@ public class FeedbackController(AppDbContext db) : AppController
 /// <summary>Menu các dịp trên đầu trang, lấy từ CSDL theo thứ tự hiển thị.</summary>
 public class CategoryMenuViewComponent(AppDbContext db) : ViewComponent
 {
+    /// <summary>Chỉ lấy danh mục đang hiện, theo thứ tự Admin đã đặt.</summary>
     public async Task<IViewComponentResult> InvokeAsync() =>
         View(await db.Categories.Where(c => c.IsActive).OrderBy(c => c.DisplayOrder).AsNoTracking().ToListAsync());
 }

@@ -34,6 +34,7 @@ public class LocalFileStorage(IWebHostEnvironment env) : IFileStorage
         return key;
     }
 
+    /// <summary>Trả về null khi không còn file, để email vẫn gửi được dù thiếu ảnh.</summary>
     public virtual async Task<byte[]?> ReadAsync(string key)
     {
         var path = FullPath(key);
@@ -93,6 +94,7 @@ public class R2FileStorage : LocalFileStorage
         return key;
     }
 
+    /// <summary>Đường dẫn bắt đầu bằng / là ảnh trên ổ đĩa (ảnh mẫu đi kèm, ảnh tải lên trước khi dùng R2).</summary>
     public override async Task<byte[]?> ReadAsync(string key)
     {
         if (key.StartsWith('/')) return await base.ReadAsync(key);
@@ -106,6 +108,7 @@ public class R2FileStorage : LocalFileStorage
         catch (AmazonS3Exception e) when (e.StatusCode == System.Net.HttpStatusCode.NotFound) { return null; }
     }
 
+    /// <summary>Ảnh trên ổ đĩa do lớp cha xóa, còn lại xóa trên R2.</summary>
     public override Task DeleteAsync(string key) =>
         key.StartsWith('/') ? base.DeleteAsync(key) : _client.DeleteObjectAsync(_bucket, key);
 

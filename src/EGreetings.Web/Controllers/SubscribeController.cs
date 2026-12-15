@@ -26,6 +26,7 @@ public class SubscribeController(AppDbContext db, SubscriptionService subscripti
         return await FormAsync(ToForm(latest), isNew: true);
     }
 
+    /// <summary>UC08: lưu gói rồi mở khoản thanh toán đầu tiên. Có SePay thì hiện mã QR, không thì ghi mã giao dịch người dùng nhập.</summary>
     [HttpPost]
     public async Task<IActionResult> Index(PackageForm form)
     {
@@ -42,6 +43,7 @@ public class SubscribeController(AppDbContext db, SubscriptionService subscripti
         return RedirectToAction(nameof(My));
     }
 
+    /// <summary>UC09: trang Gói của tôi. Chưa từng có gói thì chuyển sang form đăng ký.</summary>
     public async Task<IActionResult> My()
     {
         if (await LatestAsync() is not { } sub) return RedirectToAction(nameof(Index));
@@ -49,9 +51,11 @@ public class SubscribeController(AppDbContext db, SubscriptionService subscripti
         return View(sub);
     }
 
+    /// <summary>Chỉ sửa được gói đang mở; gói đã tắt thì phải đăng ký lại.</summary>
     public async Task<IActionResult> Edit() =>
         await LatestAsync() is { } sub && sub.Status != SubscriptionStatus.Inactive ? await FormAsync(ToForm(sub), isNew: false) : RedirectToAction(nameof(Index));
 
+    /// <summary>Lưu thay đổi của gói đang mở. Không đụng tới thanh toán.</summary>
     [HttpPost]
     public async Task<IActionResult> Edit(PackageForm form)
     {
@@ -91,6 +95,7 @@ public class SubscribeController(AppDbContext db, SubscriptionService subscripti
         return null;
     }
 
+    /// <summary>Form đăng ký và form sửa dùng chung một trang, khác nhau ở IsNew.</summary>
     private async Task<IActionResult> FormAsync(PackageForm form, bool isNew)
     {
         ViewBag.IsNew = isNew;

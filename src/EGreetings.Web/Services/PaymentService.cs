@@ -119,6 +119,7 @@ public class PaymentService(AppDbContext db, SubscriptionService subscriptions, 
         return null;
     }
 
+    /// <summary>UC15: Admin từ chối khoản đang chờ, kèm lý do để người dùng đọc được.</summary>
     public async Task<string?> RejectAsync(int paymentId, string adminId, string reason)
     {
         var now = clock.UtcNow;
@@ -128,6 +129,7 @@ public class PaymentService(AppDbContext db, SubscriptionService subscriptions, 
         return changed == 0 ? "Khoản này đã được xử lý trước đó." : null;
     }
 
+    /// <summary>Ngày đầu của các tháng đã trả, dùng để tìm tháng đầu tiên chưa trả.</summary>
     private Task<List<DateOnly>> ApprovedStartsAsync(int subscriptionId) => db.Payments
         .Where(p => p.SubscriptionId == subscriptionId && p.Status == PaymentStatus.Approved).Select(p => p.PeriodStart).ToListAsync();
 }

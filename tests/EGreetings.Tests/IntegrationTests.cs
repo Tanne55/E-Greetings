@@ -9,6 +9,7 @@ namespace EGreetings.Tests;
 [Collection("app")]
 public class R2Tests(AppFixture app)
 {
+    /// <summary>Chuyển sang R2 không được làm hỏng ảnh đã lưu trên ổ đĩa.</summary>
     [Fact]
     public async Task R2_gives_signed_links_and_still_serves_old_local_images()
     {
@@ -23,6 +24,7 @@ public class R2Tests(AppFixture app)
         Assert.NotEmpty((await storage.ReadAsync("/img/templates/sinh-nhat-1.jpg"))!);
     }
 
+    /// <summary>Cloudflare hiện cả mã tài khoản lẫn địa chỉ S3, người cấu hình hay dán nhầm.</summary>
     [Theory]
     [InlineData("0123456789abcdef0123456789abcdef")]
     [InlineData("https://0123456789abcdef0123456789abcdef.r2.cloudflarestorage.com/cards")] // dán nguyên địa chỉ S3 API

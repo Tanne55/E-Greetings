@@ -33,6 +33,7 @@ public sealed class SmtpMailer(IOptions<SmtpOptions> options) : IMailer, IAsyncD
         await _client.SendAsync(message, ct);
     }
 
+    /// <summary>Đóng kết nối SMTP khi hết lượt gửi.</summary>
     public async ValueTask DisposeAsync()
     {
         if (_client.IsConnected) await _client.DisconnectAsync(true);
@@ -43,6 +44,7 @@ public sealed class SmtpMailer(IOptions<SmtpOptions> options) : IMailer, IAsyncD
 /// <summary>Khi chưa cấu hình Gmail: ghi thư thành file .eml để mở bằng Outlook hoặc Thunderbird.</summary>
 public class OutboxMailer(IWebHostEnvironment env) : IMailer
 {
+    /// <summary>Tên file gồm thời điểm gửi và mã ngẫu nhiên, nên nhiều thư gửi cùng lúc không ghi đè nhau.</summary>
     public async Task SendAsync(MimeMessage message, CancellationToken ct = default)
     {
         var folder = Directory.CreateDirectory(Path.Combine(env.ContentRootPath, "App_Data", "outbox"));

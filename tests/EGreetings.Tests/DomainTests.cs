@@ -5,6 +5,7 @@ namespace EGreetings.Tests;
 /// <summary>Kiểm tra các luật nghiệp vụ thuần, không cần CSDL.</summary>
 public class DomainTests
 {
+    /// <summary>Nhận cả ba cách ngăn cách, bỏ dòng trống và chỉ ra dòng sai.</summary>
     [Fact]
     public void EmailList_splits_lines_commas_semicolons_and_reports_bad_rows()
     {
@@ -14,6 +15,7 @@ public class DomainTests
         Assert.Equal(["wrong"], r.Invalid);
     }
 
+    /// <summary>Địa chỉ kèm tên hiển thị hoặc nhiều @ có thể chèn thêm người nhận, nên phải từ chối.</summary>
     [Theory]
     [InlineData("Tân <a@x.com>")]   // dạng có tên hiển thị không phải địa chỉ thuần
     [InlineData("a@x")]             // thiếu tên miền cấp cao
@@ -21,6 +23,7 @@ public class DomainTests
     public void EmailList_rejects_non_plain_addresses(string text) =>
         Assert.Empty(EmailList.Parse(text.Replace(" ", " ")).Valid);
 
+    /// <summary>Chỉ nhận tên miền YouTube thật, không nhận trang giả có chữ youtube.</summary>
     [Theory]
     [InlineData("https://youtu.be/dQw4w9WgXcQ", "dQw4w9WgXcQ")]
     [InlineData("https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=3", "dQw4w9WgXcQ")]
@@ -33,6 +36,7 @@ public class DomainTests
     public void YouTubeLink_accepts_only_youtube(string? url, string? id) =>
         Assert.Equal(id, YouTubeLink.GetVideoId(url));
 
+    /// <summary>Chỉ được trả trước tối đa một tháng.</summary>
     [Fact]
     public void FirstUnpaid_returns_this_month_then_next_then_null()
     {
@@ -44,6 +48,7 @@ public class DomainTests
         Assert.Null(BillingPeriod.FirstUnpaid(today, [dec, jan]));
     }
 
+    /// <summary>Ngày 28/12 phải thấy dịp 1/1 của năm sau.</summary>
     [Fact]
     public void IsNear_wraps_new_year()
     {
@@ -54,6 +59,7 @@ public class DomainTests
         Assert.False(OccasionPicker.IsNear(null, null, new(2026, 12, 25)));
     }
 
+    /// <summary>Năm không nhuận thì dịp 29/2 được tính vào 28/2.</summary>
     [Fact]
     public void IsNear_handles_29_February_in_a_common_year() =>
         Assert.True(OccasionPicker.IsNear(29, 2, new(2027, 2, 25)));

@@ -24,6 +24,7 @@ public static class Display
         PaymentStatus.Approved => ("Đã duyệt", "success"),
         _ => ("Từ chối", "danger")
     };
+    /// <summary>Chữ và màu nhãn cho trạng thái gửi thiệp.</summary>
     public static (string Text, string Color) Label(this SendStatus s) =>
         s == SendStatus.Sent ? ("Đã gửi", "success") : ("Lỗi", "danger");
     /// <summary>Khoản có mã giao dịch SePay là do SePay tự xác nhận.</summary>

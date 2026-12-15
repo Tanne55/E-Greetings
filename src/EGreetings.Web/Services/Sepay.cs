@@ -39,7 +39,7 @@ public static partial class SepayCode
     public static string New() => "EG" + RandomNumberGenerator.GetString(Alphabet, 8);
 
     [GeneratedRegex("EG[A-Z0-9]{8}", RegexOptions.IgnoreCase)]
-    private static partial Regex Pattern();
+    private static partial Regex Pattern(); // EG kèm 8 ký tự, xem New()
 
     /// <summary>
     /// Mọi chuỗi trông giống mã trong nội dung chuyển khoản. Ngân hàng hay chèn thêm chữ, đổi chữ hoa thành thường,
