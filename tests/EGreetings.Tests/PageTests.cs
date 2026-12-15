@@ -289,16 +289,13 @@ public partial class PageTests
         await Login(user.Email!, "matkhau123");
         app.Mail.Sent.Clear();
         await Post("/Card/Personalize/1", null, ("Message", "Chúc vui"), ("To", "a@x.com"), ("Subject", "Chào\r\nBcc: len@x.com"), ("YoutubeUrl", ""));
-        foreach (var mail in app.Mail.Sent)
-        {
-            // Đọc lại thư từ dạng gửi đi thật, vì header lạ chỉ lộ ra sau khi ghi
-            using var raw = new MemoryStream();
-            await mail.WriteToAsync(raw);
-            raw.Position = 0;
-            var read = await MimeKit.MimeMessage.LoadAsync(raw);
-            Assert.Empty(read.Bcc);
-            Assert.Equal("a@x.com", read.To.Mailboxes.Single().Address);
-        }
+        // Đọc lại thư từ dạng gửi đi thật, vì header lạ chỉ lộ ra sau khi ghi
+        using var raw = new MemoryStream();
+        await Assert.Single(app.Mail.Sent).WriteToAsync(raw);
+        raw.Position = 0;
+        var read = await MimeKit.MimeMessage.LoadAsync(raw);
+        Assert.Empty(read.Bcc);
+        Assert.Equal("a@x.com", read.To.Mailboxes.Single().Address);
     }
 
     /// <summary>Quá 10 người nhận thì không gửi cho ai, để người dùng tự chọn lại.</summary>
@@ -310,6 +307,38 @@ public partial class PageTests
         var response = await Post("/Card/Personalize/1", null, ("Message", "Chúc vui"), ("To", AppFixture.Emails(11)), ("Subject", "Thiệp"), ("YoutubeUrl", ""));
         Assert.Contains("Tối đa 10 người nhận mỗi lần.", WebUtility.HtmlDecode(await response.Content.ReadAsStringAsync()));
         Assert.Empty(app.Mail.Sent);
+    }
+
+    /// <summary>Ô To chỉ có dấu phẩy thì không có ai để gửi, phải báo lỗi thay vì báo đã gửi tới 0 người.</summary>
+    [Fact]
+    public async Task Recipient_box_with_only_separators_is_refused()
+    {
+        await Login((await app.NewUser()).Email!, "matkhau123");
+        var response = await Post("/Card/Personalize/1", null, ("Message", "Chúc vui"), ("To", ","), ("Subject", "Thiệp"), ("YoutubeUrl", ""));
+        Assert.Contains("Nhập ít nhất một email người nhận.", WebUtility.HtmlDecode(await response.Content.ReadAsStringAsync()));
+    }
+
+    /// <summary>Không gửi được cho ai thì có thể hệ thống email hỏng, không được chỉ đổ lỗi cho địa chỉ.</summary>
+    [Fact]
+    public async Task Sending_to_nobody_suggests_trying_again_later()
+    {
+        await Login((await app.NewUser()).Email!, "matkhau123");
+        var response = await Post("/Card/Personalize/1", null, ("Message", "Chúc vui"), ("To", "fail@x.com"), ("Subject", "Thiệp"), ("YoutubeUrl", ""));
+        Assert.Contains("thử lại sau", WebUtility.HtmlDecode(await http.GetStringAsync(response.Headers.Location)));
+    }
+
+    /// <summary>Đăng nhập từ menu thì quay về trang đang xem; riêng Admin vào trang quản trị (UC01, UC02).</summary>
+    [Fact]
+    public async Task Header_sign_in_returns_to_the_current_page()
+    {
+        var html = WebUtility.HtmlDecode(await http.GetStringAsync("/Category/sinh-nhat?q=abc"));
+        const string query = "?returnUrl=%2FCategory%2Fsinh-nhat%3Fq%3Dabc";
+        Assert.Contains("/Account/Login" + query, html);
+        Assert.Contains("/Account/Register" + query, html);
+        Assert.Equal("/Category/sinh-nhat?q=abc", (await Post("/Account/Login" + query, null,
+            ("Email", (await app.NewUser()).Email!), ("Password", "matkhau123"), ("ReturnUrl", "/Category/sinh-nhat?q=abc"))).Headers.Location!.ToString());
+        Assert.Equal("/Admin", (await Post("/Account/Login" + query, null,
+            ("Email", "admin@test.com"), ("Password", "admin-test-1"), ("ReturnUrl", "/Category/sinh-nhat?q=abc"))).Headers.Location!.ToString());
     }
 
     /// <summary>Admin tự khoá mình thì không còn ai mở lại được.</summary>

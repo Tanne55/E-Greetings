@@ -48,8 +48,8 @@ public class AccountController(UserManager<AppUser> users, SignInManager<AppUser
         if (result.Succeeded)
         {
             var user = await users.FindByNameAsync(form.Email);
-            // Admin vào thẳng trang quản trị nếu không có trang cần quay lại
-            return form.ReturnUrl is null && await users.IsInRoleAsync(user!, DbSeeder.AdminRole) ? Redirect("/Admin") : Back(form.ReturnUrl);
+            // Admin luôn vào trang quản trị, trừ khi đang mở dở một trang quản trị cụ thể
+            return await users.IsInRoleAsync(user!, DbSeeder.AdminRole) && form.ReturnUrl?.StartsWith("/Admin") != true ? Redirect("/Admin") : Back(form.ReturnUrl);
         }
         ModelState.AddModelError("", result.IsLockedOut ? "Bạn đã nhập sai 5 lần. Vui lòng thử lại sau 5 phút."
             : result.IsNotAllowed ? LockedMessage : "Email hoặc mật khẩu không đúng.");

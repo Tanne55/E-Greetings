@@ -25,8 +25,11 @@
                 }
                 else
                 {
-                    <li class="nav-item"><a class="nav-link" href="/Account/Login">Đăng nhập</a></li>
-                    <li class="nav-item"><a class="btn btn-outline-primary btn-sm ms-lg-2" href="/Account/Register">Đăng ký</a></li>
+                    // Đăng nhập xong quay lại trang đang xem; trang tài khoản và trang lỗi thì không quay lại
+                    var here = Context.Response.StatusCode == 200 && Context.Request.Path != "/" && !Context.Request.Path.StartsWithSegments("/Account")
+                        ? Context.Request.Path + Context.Request.QueryString : null;
+                    <li class="nav-item"><a class="nav-link" asp-area="" asp-controller="Account" asp-action="Login" asp-route-returnUrl="@here">Đăng nhập</a></li>
+                    <li class="nav-item"><a class="btn btn-outline-primary btn-sm ms-lg-2" asp-area="" asp-controller="Account" asp-action="Register" asp-route-returnUrl="@here">Đăng ký</a></li>
                 }
             </ul>
         </nav>

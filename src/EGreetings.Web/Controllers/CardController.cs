@@ -36,6 +36,7 @@ public class CardController(AppDbContext db, CardService cards, IFileStorage sto
 
         var to = EmailList.Parse(form.To);
         if (to.Invalid.Count > 0) ModelState.AddModelError(nameof(form.To), "Email sai định dạng: " + string.Join(", ", to.Invalid));
+        else if (to.Valid.Count == 0 && form.To?.Length > 0) ModelState.AddModelError(nameof(form.To), "Nhập ít nhất một email người nhận.");
         else if (to.Valid.Count > MaxRecipients) ModelState.AddModelError(nameof(form.To), $"Tối đa {MaxRecipients} người nhận mỗi lần.");
         if (form.YoutubeUrl is not null && YouTubeLink.GetVideoId(form.YoutubeUrl) is null)
             ModelState.AddModelError(nameof(form.YoutubeUrl), "Link YouTube không hợp lệ.");
@@ -71,6 +72,8 @@ public class CardController(AppDbContext db, CardService cards, IFileStorage sto
         }
         var (sent, failed) = await cards.SendAsync(card, to.Valid, form.Subject.Trim());
         if (failed == 0) Success($"Đã gửi thiệp tới {sent} người nhận.");
+        // Không ai nhận được thì nhiều khả năng email hoặc kho ảnh đang lỗi, không chỉ do địa chỉ
+        else if (sent == 0) Error("Chưa gửi được thiệp cho ai. Hãy kiểm tra địa chỉ email, hoặc thử lại sau vì hệ thống gửi có thể đang lỗi.");
         else Error($"Gửi được {sent} người, thất bại {failed} người. Hãy kiểm tra lại địa chỉ email.");
         return RedirectToAction("Template", "Catalog", new { id });
     }
