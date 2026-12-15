@@ -1,0 +1,89 @@
+@model Subscription
+@inject Microsoft.Extensions.Options.IOptions<SepayOptions> Sepay
+@inject Microsoft.Extensions.Options.IOptions<PlanOptions> Plan
+@{
+    ViewData["Title"] = "Gói của tôi";
+    BillingPeriod? next = ViewBag.NextPeriod;
+    var (status, color) = Model.Status.Label();
+    var open = Model.Status != SubscriptionStatus.Inactive;
+    var pending = Model.Payments.Any(p => p.Status == PaymentStatus.Pending);
+    // Khoản chờ tiền vào qua SePay: hiện mã QR
+    var waiting = SepayCode.AutoConfirm(Sepay.Value, Plan.Value)
+        ? Model.Payments.FirstOrDefault(p => p.Status == PaymentStatus.Pending && p.PayCode is not null) : null;
+}
+<div class="d-flex flex-wrap align-items-center gap-3 mb-4">
+    <h1 class="mb-0">Gói của tôi</h1><span class="badge text-bg-@color fs-6">@status</span>
+    @if (open) { <a class="btn btn-outline-primary btn-sm ms-auto" asp-action="Edit">Sửa gói</a> }
+    else if (!pending) { <a class="btn btn-primary ms-auto" asp-action="Index">Đăng ký lại</a> }
+</div>
+@if (Model.StatusNote is not null) { <p>Lý do: @Model.StatusNote</p> }
+<div class="row g-4">
+    <div class="col-lg-6">
+        <dl class="row">
+            <dt class="col-5">Dùng tới hết ngày</dt><dd class="col-7">@(Model.EndDate?.Vn() ?? "Chưa thanh toán")</dd>
+            <dt class="col-5">Giờ gửi</dt><dd class="col-7">@Model.SendTime.ToString("HH:mm")</dd>
+            <dt class="col-5">Cách chọn mẫu</dt><dd class="col-7">@Model.Mode.Label()</dd>
+            @if (Model.Message is not null) { <dt class="col-5">Lời nhắn</dt><dd class="col-7">@Model.Message</dd> }
+            <dt class="col-5">Người nhận</dt><dd class="col-7"><details><summary>@Model.Recipients.Count email</summary>@foreach (var r in Model.Recipients) { <div>@r.Email</div> }</details></dd>
+        </dl>
+        @if (Model.Mode == SubscriptionMode.Selected)
+        {
+            <div class="picker">@foreach (var t in Model.Templates.OrderBy(t => t.SortOrder)) { <img src="@Files.Url(t.Template.ImagePath)" alt="@t.Template.Title"> }</div>
+        }
+    </div>
+    <div class="col-lg-6">
+        @if (waiting is not null)
+        {
+            var plan = Plan.Value;
+            <div class="panel mb-4" id="sepay-wait" data-status-url="@Url.Action("PaymentState")">
+                <h2 class="fs-5">Quét mã để chuyển khoản</h2>
+                <div class="d-flex flex-wrap gap-3 align-items-start">
+                    <img src="@SepayCode.QrUrl(plan, waiting.Amount, waiting.PayCode!)" alt="Mã QR chuyển khoản @waiting.PayCode" width="200" height="200" class="border rounded">
+                    <dl class="mb-0">
+                        <dt>Ngân hàng</dt><dd>@plan.BankName</dd>
+                        <dt>Số tài khoản</dt><dd>@plan.AccountNumber @if (plan.AccountName != "") { <span>(@plan.AccountName)</span> }</dd>
+                        <dt>Số tiền</dt><dd>@waiting.Amount.Vnd()</dd>
+                        <dt>Nội dung</dt><dd><strong class="font-monospace fs-5">@waiting.PayCode</strong></dd>
+                    </dl>
+                </div>
+                <p class="mt-3 mb-0 small text-secondary">Giữ nguyên nội dung chuyển khoản. Trang tự cập nhật khi tiền vào; chuyển sai nội dung thì Admin sẽ duyệt tay.</p>
+            </div>
+        }
+        @* Còn khoản chờ duyệt thì chưa cho trả kỳ tiếp theo *@
+        @if (open && next is not null && !pending)
+        {
+            <form class="panel" method="post" asp-action="Pay"><h2 class="fs-5">Thanh toán kỳ tiếp theo</h2>
+                <partial name="_PayOptions" model="next" />
+                <button class="btn btn-primary">Thanh toán</button>
+            </form>
+        }
+    </div>
+</div>
+<h2 class="mt-4">Lịch sử thanh toán</h2>
+@if (Model.Payments.Count == 0) { <p>Chưa có thanh toán nào.</p> }
+else
+{
+    <div class="table-responsive"><table class="table">
+        <thead><tr><th>Kỳ</th><th class="num">Số tiền</th><th>Cách trả</th><th>Ngày</th><th>Trạng thái</th></tr></thead>
+        <tbody>@foreach (var p in Model.Payments.OrderByDescending(p => p.PaymentId))
+        {
+            var (text, badge) = p.Status.Label();
+            <tr><td>@p.PeriodStart.ToString("MM/yyyy")</td><td class="num">@p.Amount.Vnd()</td><td>@p.Method()</td><td>@p.CreatedAt.Vn()</td>
+                <td><span class="badge text-bg-@badge">@text</span> @p.RejectReason</td></tr>
+        }</tbody>
+    </table></div>
+}
+@section Scripts {
+    <script src="~/js/package.js" asp-append-version="true"></script>
+    <script>
+        // Hỏi máy chủ mỗi 5 giây; SePay xác nhận xong thì tải lại để thấy gói đang hoạt động
+        $(function () {
+            const box = $('#sepay-wait');
+            if (!box.length) return;
+            const timer = setInterval(async () => {
+                const r = await fetch(box.data('status-url'), { headers: { 'Accept': 'application/json' } });
+                if (r.ok && !(await r.json()).pending) { clearInterval(timer); location.reload(); }
+            }, 5000);
+        });
+    </script>
+}

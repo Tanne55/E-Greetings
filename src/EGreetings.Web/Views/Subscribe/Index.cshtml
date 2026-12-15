@@ -1,0 +1,36 @@
+@model PackageForm
+@{ bool isNew = ViewBag.IsNew; List<Template> templates = ViewBag.Templates; ViewData["Title"] = isNew ? "Đăng ký gói Subscribe" : "Sửa gói"; }
+<div class="mx-auto" style="max-width:720px">
+    <h1>@ViewData["Title"]</h1>
+    <p class="mb-4">Mỗi ngày một tấm thiệp, tự động gửi tới danh sách email của bạn.</p>
+    <form method="post">
+        <div class="mb-4">
+            <label asp-for="Emails" class="req">Email nhận thiệp</label>
+            <textarea asp-for="Emails" class="form-control" rows="8" placeholder="Mỗi dòng một email"></textarea>
+            <div class="form-text" id="email-count" aria-live="polite"></div><span asp-validation-for="Emails"></span>
+        </div>
+        <fieldset class="mb-4">
+            <legend class="fs-6 fw-semibold">Cách chọn mẫu</legend>
+            <div class="form-check"><input class="form-check-input" type="radio" asp-for="Mode" value="Auto" id="auto"><label for="auto">Tự động theo dịp sắp tới</label></div>
+            <div class="form-check"><input class="form-check-input" type="radio" asp-for="Mode" value="Selected" id="selected"><label for="selected">Lần lượt theo các mẫu tôi chọn</label></div>
+            <div id="picker" class="mt-3">
+                <div class="picker">
+                    @foreach (var t in templates)
+                    {
+                        <label title="@t.Title"><input type="checkbox" name="TemplateIds" value="@t.TemplateId" aria-label="@t.Title" checked="@Model.TemplateIds.Contains(t.TemplateId)"><img src="@Files.Url(t.ImagePath)" alt="" loading="lazy"></label>
+                    }
+                </div>
+                <span asp-validation-for="TemplateIds"></span>
+            </div>
+        </fieldset>
+        <div class="mb-4"><label asp-for="Message">Lời nhắn kèm mọi thiệp</label><textarea asp-for="Message" class="form-control" rows="3" placeholder="Để trống thì dùng lời chúc có sẵn của mẫu"></textarea><span asp-validation-for="Message"></span></div>
+        <div class="mb-4"><label asp-for="SendTime" class="req">Giờ gửi mỗi ngày</label><input asp-for="SendTime" type="time" asp-format="{0:HH\:mm}" min="05:00" max="22:00" class="form-control" style="max-width:10rem"><span asp-validation-for="SendTime"></span></div>
+        @if (isNew)
+        {
+            <div class="panel mb-4"><h2 class="fs-5">Thanh toán</h2><partial name="_PayOptions" model="BillingPeriod.Of(Clock.Today)" /></div>
+        }
+        <button class="btn btn-primary btn-lg">@(isNew ? "Đăng ký gói" : "Lưu gói")</button>
+        @if (!isNew) { <a class="btn btn-link" asp-action="My">Huỷ</a> }
+    </form>
+</div>
+@section Scripts { <script src="~/js/package.js" asp-append-version="true"></script> }

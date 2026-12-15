@@ -1,0 +1,22 @@
+@model BillingPeriod
+@inject Microsoft.Extensions.Options.IOptions<PlanOptions> Plan
+@inject Microsoft.Extensions.Options.IOptions<SepayOptions> Sepay
+@{ var plan = Plan.Value; var auto = SepayCode.AutoConfirm(Sepay.Value, plan); }
+@* Chuyển khoản cho một kỳ: mã QR khi đã cấu hình SePay, nếu không thì nhập mã giao dịch chờ Admin duyệt. *@
+<p>Phí <strong>@(((decimal)plan.MonthlyFee).Vnd())</strong> cho kỳ @Model.Start.Vn() – @Model.End.Vn().</p>
+<div class="mb-3">
+    @if (auto)
+    {
+        @* SePay: không cần nhập gì, bấm nút để nhận mã QR có sẵn số tiền và nội dung *@
+        <p>Bấm nút bên dưới để nhận mã QR. Gói tự bật khi tiền vào tài khoản @plan.BankName, thường trong vòng một phút.</p>
+        return;
+    }
+    @if (plan.AccountNumber != "")
+    {
+        <p>Chuyển khoản tới <strong>@plan.AccountNumber</strong>, @plan.BankName, chủ tài khoản @plan.AccountName.</p>
+    }
+    else { <p>Liên hệ quản trị viên để nhận số tài khoản chuyển khoản.</p> }
+    <label for="TransferCode">Mã giao dịch chuyển khoản</label>
+    <input class="form-control" id="TransferCode" name="TransferCode" placeholder="FT26337123456" maxlength="50">
+    @Html.ValidationMessage("TransferCode")
+</div>
