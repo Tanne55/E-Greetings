@@ -5,12 +5,14 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 
 namespace EGreetings.Tests;
 
 [Collection("app")]
 public class DatabaseTests(AppFixture app)
 {
+    /// <summary>Chạy lần hai không được tạo thêm dữ liệu.</summary>
     [Fact]
     public async Task Seeder_creates_6_categories_24_templates_1_admin_and_is_idempotent()
     {
@@ -20,6 +22,7 @@ public class DatabaseTests(AppFixture app)
         Assert.Equal((6, 24, 1), (categories, templates, admins));
     }
 
+    /// <summary>Thiếu file ảnh thì trang chủ và email đều hỏng hình.</summary>
     [Fact]
     public async Task Every_seeded_template_has_an_image_file()
     {
@@ -28,6 +31,7 @@ public class DatabaseTests(AppFixture app)
             Assert.True(await app.Run<IFileStorage, byte[]?>(s => s.ReadAsync(path)) is { Length: > 0 }, path);
     }
 
+    /// <summary>Chỉ mục duy nhất trong CSDL là lớp chặn cuối khi hai yêu cầu tới cùng lúc.</summary>
     [Fact]
     public async Task Second_open_subscription_for_one_user_is_rejected()
     {
@@ -47,6 +51,7 @@ public class AccountServiceTests(AppFixture app)
     private static ExternalLoginInfo Google(string email, string key) => new(
         new ClaimsPrincipal(new ClaimsIdentity([new(ClaimTypes.Email, email), new(ClaimTypes.Name, "Trần Google")])), "Google", key, "Google");
 
+    /// <summary>Lần đầu đăng nhập Google: tạo tài khoản đã xác nhận email, vai trò User.</summary>
     [Fact]
     public async Task Google_creates_user_with_User_role()
     {
@@ -59,6 +64,7 @@ public class AccountServiceTests(AppFixture app)
         Assert.True(isUser);
     }
 
+    /// <summary>Người khác có thể đã đăng ký hộ email này bằng mật khẩu của họ; chủ thật vào thì mật khẩu đó phải mất.</summary>
     [Fact]
     public async Task Google_link_to_unconfirmed_account_removes_old_password()
     {
@@ -72,6 +78,7 @@ public class AccountServiceTests(AppFixture app)
         Assert.False(hasPassword);
     }
 
+    /// <summary>Đúng quy định FR-05: ít nhất 8 ký tự, có chữ và số.</summary>
     [Theory]
     [InlineData("abc123", false)]
     [InlineData("abcdefgh", false)]
@@ -88,6 +95,7 @@ public class AccountServiceTests(AppFixture app)
 [Collection("app")]
 public class CardTests(AppFixture app)
 {
+    /// <summary>Gửi một thiệp bằng dịch vụ thật với hộp thư giả.</summary>
     private async Task<(int Sent, int Failed, int CardId)> Send(string message, params string[] to)
     {
         var user = await app.NewUser();
@@ -100,6 +108,7 @@ public class CardTests(AppFixture app)
         });
     }
 
+    /// <summary>Địa chỉ lỗi được ghi là Lỗi, các địa chỉ sau vẫn nhận được thiệp.</summary>
     [Fact]
     public async Task One_failed_address_does_not_stop_the_others()
     {
@@ -110,6 +119,35 @@ public class CardTests(AppFixture app)
         Assert.Equal("Hộp thư không tồn tại", rows.Single(r => r.Status == SendStatus.Failed).ErrorMessage);
     }
 
+    /// <summary>Kho ảnh không đọc được, giống khi R2 mất kết nối lúc đang gửi.</summary>
+    private sealed class UnreadableStorage : IFileStorage
+    {
+        public Task<string> SaveAsync(Stream content, string folder, string extension) => throw new NotSupportedException();
+        public Task<byte[]?> ReadAsync(string key) => throw new HttpRequestException("R2 mất kết nối");
+        public Task DeleteAsync(string key) => Task.CompletedTask;
+        public string Url(string key) => key;
+    }
+
+    /// <summary>Không đọc được ảnh thì mọi người nhận được ghi là Lỗi, không để mất dấu lượt gửi.</summary>
+    [Fact]
+    public async Task Unreadable_image_records_every_recipient_as_failed()
+    {
+        var user = await app.NewUser();
+        app.Mail.Sent.Clear();
+        var (result, rows) = await app.Run<IServiceProvider, ((int, int), List<CardTransaction>)>(async sp =>
+        {
+            var db = sp.GetRequiredService<AppDbContext>();
+            var service = new CardService(db, app.Mail, new CardEmail(new UnreadableStorage()), sp.GetRequiredService<ILogger<CardService>>());
+            var card = new Card { Template = await db.Templates.FirstAsync(), Sender = await db.Users.SingleAsync(u => u.Id == user.Id), Message = "x" };
+            var r = await service.SendAsync(card, ["a@x.com", "b@x.com"], "Chúc mừng");
+            return (r, await db.CardTransactions.Where(t => t.CardId == card.CardId).ToListAsync());
+        });
+        Assert.Equal((0, 2), result);
+        Assert.Equal(2, rows.Count(r => r.Status == SendStatus.Failed));
+        Assert.Empty(app.Mail.Sent);
+    }
+
+    /// <summary>Lời nhắn chứa thẻ HTML phải hiện thành chữ, không chạy được mã trong email.</summary>
     [Fact]
     public async Task Message_is_html_encoded_and_template_image_is_embedded()
     {
@@ -136,7 +174,9 @@ public class PaymentTests
         app.Time.VnNow = new(2026, 12, 3, 9, 0, 0);
     }
 
+    /// <summary>Người dùng khai báo đã chuyển khoản.</summary>
     private Task<string?> Transfer(int id) => app.Run<PaymentService, string?>(s => s.DeclareTransferAsync(id, "FT123"));
+    /// <summary>Admin duyệt khoản đang chờ của gói.</summary>
     private async Task<string?> Approve(int id)
     {
         var payment = (await app.Package(id)).Payments.Single(p => p.Status == PaymentStatus.Pending).PaymentId;
@@ -154,6 +194,7 @@ public class PaymentTests
         Assert.NotNull(await Transfer(id)); // đã trả trước tới hết tháng sau
     }
 
+    /// <summary>Không cho khai báo chồng khi khoản trước chưa được duyệt.</summary>
     [Fact]
     public async Task Second_transfer_is_refused_while_one_is_pending()
     {
@@ -163,6 +204,7 @@ public class PaymentTests
         Assert.Single((await app.Package(id)).Payments);
     }
 
+    /// <summary>Trả giữa tháng vẫn chỉ dùng tới ngày cuối tháng đó.</summary>
     [Fact]
     public async Task Approved_transfer_activates_until_end_of_month()
     {
@@ -173,6 +215,7 @@ public class PaymentTests
         Assert.Equal((SubscriptionStatus.Active, new DateOnly(2026, 12, 31)), (sub.Status, sub.EndDate!.Value));
     }
 
+    /// <summary>Duyệt khoản của tháng đã qua thì ghi nhận tiền nhưng không bật gói.</summary>
     [Fact]
     public async Task Late_approval_of_past_month_does_not_activate()
     {
@@ -183,6 +226,7 @@ public class PaymentTests
         Assert.Equal(SubscriptionStatus.Pending, (await app.Package(id)).Status);
     }
 
+    /// <summary>Duyệt bị từ chối thì khoản vẫn phải ở trạng thái chờ, không lưu nửa chừng.</summary>
     [Fact]
     public async Task Approval_is_refused_when_user_has_another_open_package()
     {
@@ -196,12 +240,14 @@ public class PaymentTests
         Assert.Equal(PaymentStatus.Pending, (await app.Package(first)).Payments.Single().Status);
     }
 
+    /// <summary>Tạo khoản chờ và trả về mã thanh toán của nó.</summary>
     private async Task<string> OpenTransfer(int id)
     {
         Assert.Null(await app.Run<PaymentService, string?>(s => s.OpenTransferAsync(id)));
         return (await app.Package(id)).Payments.Single(p => p.Status == PaymentStatus.Pending).PayCode!;
     }
 
+    /// <summary>Mã giao dịch SePay chưa từng dùng.</summary>
     private static long NewTxn() => Random.Shared.NextInt64(1, long.MaxValue);
 
     /// <summary>Giả lập SePay báo một giao dịch vào tài khoản.</summary>
@@ -223,6 +269,7 @@ public class PaymentTests
         Assert.Equal((SubscriptionStatus.Active, new DateOnly(2026, 12, 31)), (sub.Status, sub.EndDate!.Value));
     }
 
+    /// <summary>SePay gửi lại khi chưa nhận được trả lời, kể cả nhiều lần cùng lúc.</summary>
     [Fact]
     public async Task Same_sepay_transaction_reported_three_times_is_recorded_once()
     {
@@ -236,6 +283,7 @@ public class PaymentTests
         Assert.Equal(new DateOnly(2026, 12, 31), sub.EndDate);
     }
 
+    /// <summary>Thiếu tiền, tiền ra và mã lạ đều không được bật gói.</summary>
     [Fact]
     public async Task Underpaid_outgoing_or_unknown_transfer_changes_nothing()
     {
@@ -248,6 +296,7 @@ public class PaymentTests
         Assert.Equal((PaymentStatus.Pending, SubscriptionStatus.Pending), (sub.Payments.Single().Status, sub.Status));
     }
 
+    /// <summary>Tiền tới sau khi sang tháng thì tính cho tháng mới, người dùng không mất tiền.</summary>
     [Fact]
     public async Task Transfer_arriving_next_month_pays_the_new_month()
     {
@@ -277,6 +326,7 @@ public class PaymentTests
         Assert.Equal(new DateOnly(2027, 1, 31), sub.EndDate);
     }
 
+    /// <summary>Đề bài yêu cầu tối thiểu 10 email; sửa gói thì thay toàn bộ danh sách cũ.</summary>
     [Fact]
     public async Task Nine_recipients_are_refused_and_editing_replaces_the_list()
     {
@@ -294,8 +344,10 @@ public class PaymentTests
 [Collection("app")]
 public class DailyCardTests(AppFixture app)
 {
+    /// <summary>Chạy một lượt của bộ lập lịch, không phải chờ 15 phút.</summary>
     private Task<int> RunJob() => app.Run<DailyCardRunner, int>(r => r.RunAsync());
 
+    /// <summary>Gói đã trả tiền, sẵn sàng để bộ lập lịch gửi.</summary>
     private async Task<int> ActivePackage(SubscriptionMode mode = SubscriptionMode.Auto, params int[] templates)
     {
         var id = await app.NewPackage(await app.NewUser(), mode, templates);
@@ -303,9 +355,11 @@ public class DailyCardTests(AppFixture app)
         return id;
     }
 
+    /// <summary>Các thiệp bộ lập lịch đã tạo cho gói.</summary>
     private Task<List<Card>> Cards(int id) => app.Run<AppDbContext, List<Card>>(db =>
         db.Cards.Include(c => c.Transactions).Where(c => c.SubscriptionId == id).OrderBy(c => c.CardId).ToListAsync());
 
+    /// <summary>Chưa tới giờ thì chưa gửi; chạy lại trong ngày không gửi lần hai.</summary>
     [Fact]
     public async Task Waits_until_send_time_then_sends_once_per_day()
     {
@@ -319,6 +373,7 @@ public class DailyCardTests(AppFixture app)
         Assert.Equal(10, Assert.Single(await Cards(id)).Transactions.Count);
     }
 
+    /// <summary>Lần lượt theo danh sách, bỏ qua mẫu đã ẩn rồi quay lại đầu.</summary>
     [Fact]
     public async Task Selected_mode_rotates_and_skips_hidden_templates()
     {
@@ -337,6 +392,7 @@ public class DailyCardTests(AppFixture app)
         Assert.Equal([ids[0], ids[2], ids[0]], (await Cards(id)).Select(c => c.TemplateId));
     }
 
+    /// <summary>Gần Giáng sinh thì phải chọn mẫu Giáng sinh.</summary>
     [Fact]
     public async Task Auto_mode_prefers_the_coming_occasion()
     {
@@ -347,6 +403,23 @@ public class DailyCardTests(AppFixture app)
         Assert.Equal("giang-sinh", await app.Run<AppDbContext, string>(db => db.Templates.Where(t => t.TemplateId == template).Select(t => t.Category.Slug).SingleAsync()));
     }
 
+    /// <summary>Không còn mẫu nào hiện thì chưa tính là đã gửi, để Admin bật lại mẫu là gửi được trong ngày.</summary>
+    [Fact]
+    public async Task No_visible_template_skips_package_without_claiming()
+    {
+        app.Time.VnNow = new(2026, 12, 11, 7, 0, 0);
+        var id = await ActivePackage();
+        app.Time.VnNow = new(2026, 12, 11, 8, 1, 0);
+        Task Show(bool active) => app.Run<AppDbContext, int>(db => db.Categories.ExecuteUpdateAsync(u => u.SetProperty(c => c.IsActive, active)));
+        await Show(false);
+        try { Assert.Equal(0, await RunJob()); }
+        finally { await Show(true); }
+        Assert.Null((await app.Package(id)).LastSentDate);
+        await RunJob();
+        Assert.Single(await Cards(id));
+    }
+
+    /// <summary>Hết ngày cuối kỳ thì gói tự tắt và không gửi nữa.</summary>
     [Fact]
     public async Task Expired_package_is_deactivated_and_not_sent()
     {
@@ -399,6 +472,7 @@ public class ReportTests(AppFixture app)
 
 public class ImageUploadTests
 {
+    /// <summary>Đóng gói mảng byte thành file tải lên để kiểm tra.</summary>
     private static Task<(string? Extension, string? Error)> Check(string name, byte[] bytes) =>
         ImageUpload.CheckAsync(new FormFile(new MemoryStream(bytes), 0, bytes.Length, "f", name));
 

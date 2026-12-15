@@ -14,6 +14,7 @@ public record Dashboard(int Users, int SentToday, int PendingPayments, int Unrea
 /// <summary>SC11 Tổng quan.</summary>
 public class HomeController(AppDbContext db, VnClock clock) : AdminController
 {
+    /// <summary>Bốn con số trong ngày và 5 khoản chờ duyệt mới nhất. “Hôm nay” tính theo giờ Việt Nam.</summary>
     public async Task<IActionResult> Index()
     {
         var today = VnClock.StartOfDayUtc(clock.Today);
@@ -30,11 +31,12 @@ public class HomeController(AppDbContext db, VnClock clock) : AdminController
 /// <summary>SC15 Giao dịch gửi thiệp.</summary>
 public class TransactionsController(AppDbContext db) : AdminController
 {
+    /// <summary>UC14: lọc theo ngày, trạng thái, nguồn gửi và email. Ô nào để trống thì bỏ qua điều kiện đó.</summary>
     public async Task<IActionResult> Index(DateOnly? from, DateOnly? to, SendStatus? status, string? source, string? q, int page = 1)
     {
         var query = db.CardTransactions.Include(t => t.Card.Sender).Include(t => t.Card.Template).AsQueryable();
-        if (from is { } f) { var start = VnClock.StartOfDayUtc(f); query = query.Where(t => t.SentAt >= start); }
-        if (to is { } e) { var end = VnClock.StartOfDayUtc(e.AddDays(1)); query = query.Where(t => t.SentAt < end); }
+        if (from is { } f) { var start = VnClock.StartOfDayUtc(VnClock.Limit(f)); query = query.Where(t => t.SentAt >= start); }
+        if (to is { } e) { var end = VnClock.StartOfDayUtc(VnClock.Limit(e).AddDays(1)); query = query.Where(t => t.SentAt < end); }
         if (status is not null) query = query.Where(t => t.Status == status);
         if (source == "manual") query = query.Where(t => t.Card.SubscriptionId == null);
         if (source == "auto") query = query.Where(t => t.Card.SubscriptionId != null);
@@ -46,6 +48,7 @@ public class TransactionsController(AppDbContext db) : AdminController
 /// <summary>SC16 Thanh toán.</summary>
 public class PaymentsController(AppDbContext db, PaymentService payments) : AdminController
 {
+    /// <summary>Hai tab: khoản chờ duyệt và khoản đã xử lý.</summary>
     public async Task<IActionResult> Index(bool done = false, int page = 1)
     {
         var query = db.Payments.Include(p => p.Subscription.User).Include(p => p.ReviewedBy)
@@ -53,6 +56,7 @@ public class PaymentsController(AppDbContext db, PaymentService payments) : Admi
         return View(await PagedList<Payment>.CreateAsync(query.OrderByDescending(p => p.PaymentId), page));
     }
 
+    /// <summary>UC15: duyệt. Lỗi nghiệp vụ, như khoản đã có người xử lý, hiện thành thông báo.</summary>
     [HttpPost]
     public async Task<IActionResult> Approve(int id)
     {
@@ -60,6 +64,7 @@ public class PaymentsController(AppDbContext db, PaymentService payments) : Admi
         return RedirectToAction(nameof(Index));
     }
 
+    /// <summary>UC15: từ chối, bắt buộc có lý do.</summary>
     [HttpPost]
     public async Task<IActionResult> Reject(int id, string? reason)
     {
@@ -71,6 +76,7 @@ public class PaymentsController(AppDbContext db, PaymentService payments) : Admi
 /// <summary>SC17 Gói Subscribe.</summary>
 public class SubscriptionsController(AppDbContext db, SubscriptionService subscriptions) : AdminController
 {
+    /// <summary>Danh sách gói, lọc theo trạng thái và tìm theo tên hoặc email chủ gói.</summary>
     public async Task<IActionResult> Index(SubscriptionStatus? status, string? q, int page = 1)
     {
         var query = db.Subscriptions.Include(s => s.User).Include(s => s.Recipients).AsQueryable();
@@ -79,6 +85,7 @@ public class SubscriptionsController(AppDbContext db, SubscriptionService subscr
         return View(await PagedList<Subscription>.CreateAsync(query.OrderByDescending(s => s.SubscriptionId), page));
     }
 
+    /// <summary>UC16: bật hoặc tắt gói bằng tay, lý do được lưu để người dùng đọc được.</summary>
     [HttpPost]
     public async Task<IActionResult> SetStatus(int id, bool active, string? reason)
     {
@@ -90,6 +97,7 @@ public class SubscriptionsController(AppDbContext db, SubscriptionService subscr
 /// <summary>SC18 Người dùng.</summary>
 public class UsersController(AppDbContext db, UserManager<AppUser> users) : AdminController
 {
+    /// <summary>UC17: danh sách người dùng. Đánh dấu ai là Admin để ẩn nút khoá.</summary>
     public async Task<IActionResult> Index(string? q, int page = 1)
     {
         var query = db.Users.AsQueryable();
@@ -135,8 +143,8 @@ public class ReportsController(ReportService reports, VnClock clock) : AdminCont
     private Task<DailyReport> BuildAsync(DateOnly? from, DateOnly? to)
     {
         // Mặc định 7 ngày gần nhất; nhập ngược thì đổi chỗ
-        var end = to ?? clock.Today;
-        var start = from ?? end.AddDays(-6);
+        var end = VnClock.Limit(to ?? clock.Today);
+        var start = VnClock.Limit(from ?? end.AddDays(-6));
         return start <= end ? reports.BuildAsync(start, end) : reports.BuildAsync(end, start);
     }
 }
@@ -144,6 +152,7 @@ public class ReportsController(ReportService reports, VnClock clock) : AdminCont
 /// <summary>Lý do là bắt buộc khi từ chối thanh toán và khi bật hoặc tắt gói.</summary>
 public static class Reason
 {
+    /// <summary>Trả về câu báo lỗi, hoặc null khi lý do hợp lệ.</summary>
     public static string? Check(string? reason) =>
         string.IsNullOrWhiteSpace(reason) ? "Vui lòng nhập lý do." : reason.Trim().Length > 300 ? "Lý do tối đa 300 ký tự." : null;
 }

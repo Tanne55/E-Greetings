@@ -23,6 +23,7 @@ public partial class PageTests
         http = app.CreateClient(new() { AllowAutoRedirect = false });
     }
 
+    // Mã chống giả mạo nằm trong ô ẩn của mỗi form
     [GeneratedRegex("""name="__RequestVerificationToken" type="hidden" value="([^"]+)""")]
     private static partial Regex Token();
 
@@ -34,6 +35,7 @@ public partial class PageTests
             fields.Select(f => KeyValuePair.Create(f.Key, f.Value)).Append(new("__RequestVerificationToken", token))));
     }
 
+    /// <summary>Đăng nhập qua form thật, gồm cả mã chống giả mạo.</summary>
     private async Task<HttpResponseMessage> Login(string email, string password, string query = "") =>
         await Post("/Account/Login" + query, null, ("Email", email), ("Password", password));
 
@@ -52,6 +54,7 @@ public partial class PageTests
     [InlineData("/Template/99999", 404)]
     public async Task Public_pages(string url, int status) => Assert.Equal(status, (int)(await http.GetAsync(url)).StatusCode);
 
+    /// <summary>Mẫu bị ẩn thì trang chi tiết trả về 404, kể cả khi biết đường dẫn.</summary>
     [Fact]
     public async Task Hidden_template_returns_404()
     {
@@ -69,6 +72,7 @@ public partial class PageTests
         "/Admin/Feedbacks?unread=true", "/Admin/Users", "/Admin/Reports", "/Admin/Reports/Csv"
     ];
 
+    /// <summary>Khách bị chuyển tới trang đăng nhập, Người dùng bị từ chối, Admin vào được.</summary>
     [Theory, MemberData(nameof(AdminPages))]
     public async Task Admin_pages_open_for_admin_only(string url)
     {
@@ -81,6 +85,7 @@ public partial class PageTests
         Assert.Equal(HttpStatusCode.OK, (await http.GetAsync(url)).StatusCode);
     }
 
+    /// <summary>returnUrl trỏ ra trang khác phải bị bỏ qua, tránh bị lợi dụng để lừa đảo.</summary>
     [Fact]
     public async Task Register_signs_in_and_never_redirects_to_another_site()
     {
@@ -104,6 +109,7 @@ public partial class PageTests
         Assert.Contains("bị khoá", WebUtility.HtmlDecode(await response.Content.ReadAsStringAsync()));
     }
 
+    /// <summary>Luồng chính: mở form, gửi, có email và có thông báo thành công.</summary>
     [Fact]
     public async Task User_sends_a_card_from_the_personalize_page()
     {
@@ -159,6 +165,7 @@ public partial class PageTests
         Assert.Equal([used], left);
     }
 
+    /// <summary>POST không kèm mã chống giả mạo phải bị trả 400.</summary>
     [Fact]
     public async Task Form_without_antiforgery_token_is_refused() =>
         Assert.Equal(HttpStatusCode.BadRequest, (await http.PostAsync("/Feedback", new FormUrlEncodedContent([new("FullName", "x")]))).StatusCode);
@@ -193,6 +200,7 @@ public partial class PageTests
     /// <summary>Kho ảnh hỏng, giống khi Cloudflare R2 từ chối kết nối.</summary>
     private sealed class BrokenStorage : EGreetings.Web.Services.IFileStorage
     {
+        /// <summary>Giả lập kho ảnh đang lỗi.</summary>
         public Task<string> SaveAsync(Stream content, string folder, string extension) =>
             throw new EGreetings.Web.Services.StorageException("R2 từ chối kết nối", new HttpRequestException("TLS handshake failure"));
         public Task<byte[]?> ReadAsync(string key) => Task.FromResult<byte[]?>(null);
@@ -200,6 +208,106 @@ public partial class PageTests
         public string Url(string key) => key;
     }
 
+    /// <summary>Kho ảnh nhận ảnh bình thường nhưng không xóa được, giống khi R2 mất kết nối giữa chừng.</summary>
+    private sealed class CannotDeleteStorage : EGreetings.Web.Services.IFileStorage
+    {
+        public Task<string> SaveAsync(Stream content, string folder, string extension) => Task.FromResult("templates/moi.png");
+        public Task<byte[]?> ReadAsync(string key) => Task.FromResult<byte[]?>(null);
+        public Task DeleteAsync(string key) => throw new HttpRequestException("R2 mất kết nối");
+        public string Url(string key) => key;
+    }
+
+    /// <summary>Mẫu đã xóa khỏi CSDL thì Admin phải thấy thành công, dù ảnh trên kho chưa dọn được.</summary>
+    [Fact]
+    public async Task Template_is_deleted_even_when_its_image_cannot_be_removed()
+    {
+        var id = await app.Run<AppDbContext, int>(async db =>
+        {
+            var t = new Template { CategoryId = (await db.Categories.FirstAsync()).CategoryId, Title = "Ảnh kẹt", ImagePath = "templates/ket.png" };
+            db.Add(t);
+            await db.SaveChangesAsync();
+            return t.TemplateId;
+        });
+        await using var broken = app.WithWebHostBuilder(b => b.ConfigureTestServices(s => s.AddSingleton<EGreetings.Web.Services.IFileStorage, CannotDeleteStorage>()));
+        var client = broken.CreateClient(new() { AllowAutoRedirect = false });
+        async Task<HttpResponseMessage> Send(string page, string action, params KeyValuePair<string, string>[] fields) => await client.PostAsync(action, new FormUrlEncodedContent(
+            fields.Append(new("__RequestVerificationToken", Token().Match(await client.GetStringAsync(page)).Groups[1].Value))));
+        await Send("/Account/Login", "/Account/Login", new("Email", "admin@test.com"), new("Password", "admin-test-1"));
+
+        var response = await Send("/Admin/Templates", "/Admin/Templates/Delete/" + id);
+
+        Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
+        Assert.False(await app.Run<AppDbContext, bool>(db => db.Templates.AnyAsync(t => t.TemplateId == id)));
+    }
+
+    /// <summary>Đang chờ trả bằng mã QR mà cấu hình ngân hàng bị bỏ trống: trang vẫn mở, không hiện mã QR sai.</summary>
+    [Fact]
+    public async Task My_page_opens_without_qr_when_bank_is_not_configured()
+    {
+        var user = await app.NewUser();
+        var id = await app.NewPackage(user);
+        Assert.Null(await app.Run<PaymentService, string?>(s => s.OpenTransferAsync(id)));
+        await Login(user.Email!, "matkhau123");
+        var response = await http.GetAsync("/Subscribe/My");
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.DoesNotContain("vietqr.app", await response.Content.ReadAsStringAsync());
+    }
+
+    /// <summary>Xuống dòng trong tiêu đề không được tạo thêm header, ví dụ Bcc để gửi lén cho người khác.</summary>
+    [Fact]
+    public async Task Subject_with_line_break_cannot_add_a_header()
+    {
+        var user = await app.NewUser();
+        await Login(user.Email!, "matkhau123");
+        app.Mail.Sent.Clear();
+        await Post("/Card/Personalize/1", null, ("Message", "Chúc vui"), ("To", "a@x.com"), ("Subject", "Chào\r\nBcc: len@x.com"), ("YoutubeUrl", ""));
+        foreach (var mail in app.Mail.Sent)
+        {
+            // Đọc lại thư từ dạng gửi đi thật, vì header lạ chỉ lộ ra sau khi ghi
+            using var raw = new MemoryStream();
+            await mail.WriteToAsync(raw);
+            raw.Position = 0;
+            var read = await MimeKit.MimeMessage.LoadAsync(raw);
+            Assert.Empty(read.Bcc);
+            Assert.Equal("a@x.com", read.To.Mailboxes.Single().Address);
+        }
+    }
+
+    /// <summary>Quá 10 người nhận thì không gửi cho ai, để người dùng tự chọn lại.</summary>
+    [Fact]
+    public async Task Eleven_recipients_are_refused()
+    {
+        await Login((await app.NewUser()).Email!, "matkhau123");
+        app.Mail.Sent.Clear();
+        var response = await Post("/Card/Personalize/1", null, ("Message", "Chúc vui"), ("To", AppFixture.Emails(11)), ("Subject", "Thiệp"), ("YoutubeUrl", ""));
+        Assert.Contains("Tối đa 10 người nhận mỗi lần.", WebUtility.HtmlDecode(await response.Content.ReadAsStringAsync()));
+        Assert.Empty(app.Mail.Sent);
+    }
+
+    /// <summary>Admin tự khoá mình thì không còn ai mở lại được.</summary>
+    [Fact]
+    public async Task Admin_cannot_lock_own_account()
+    {
+        await LoginAdmin();
+        var id = await app.Run<AppDbContext, string>(db => db.Users.Where(u => u.Email == "admin@test.com").Select(u => u.Id).SingleAsync());
+        await Post("/Admin/Users", "/Admin/Users/Toggle/" + id);
+        Assert.True(await app.Run<AppDbContext, bool>(db => db.Users.Where(u => u.Id == id).Select(u => u.IsActive).SingleAsync()));
+    }
+
+    /// <summary>Gõ dở năm trong ô ngày sinh ra năm 0001, gõ thừa sinh ra năm 9999. Trang không được hỏng.</summary>
+    [Theory]
+    [InlineData("/Admin/Reports?from=0001-01-01&to=2026-12-03")]
+    [InlineData("/Admin/Reports?to=0001-01-01")]
+    [InlineData("/Admin/Reports?from=2026-12-01&to=9999-12-31")]
+    [InlineData("/Admin/Reports/Csv?from=0001-01-01&to=9999-12-31")]
+    [InlineData("/Admin/Transactions?from=0001-01-01&to=9999-12-31")]
+    public async Task Admin_date_filters_accept_extreme_dates(string url)
+    {
+        await LoginAdmin();
+        Assert.Equal(HttpStatusCode.OK, (await http.GetAsync(url)).StatusCode);
+    }
+
+    /// <summary>Kho ảnh lỗi lúc lưu: ở lại form và không gửi gì.</summary>
     [Fact]
     public async Task Card_with_photo_shows_an_error_instead_of_crashing_when_storage_is_down()
     {

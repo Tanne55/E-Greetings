@@ -16,6 +16,13 @@ public class VnClock(TimeProvider time)
     /// <summary>Đổi giờ UTC đọc từ CSDL sang giờ Việt Nam để hiển thị.</summary>
     public static DateTime ToVn(DateTime utc) => utc.AddHours(Offset);
 
+    /// <summary>
+    /// Kéo ngày lọc về khoảng 2000–2100. Ô chọn ngày gõ dở có thể gửi năm 0001 hoặc 9999,
+    /// cộng trừ thêm một ngày hay 7 giờ sẽ vượt giới hạn của kiểu ngày.
+    /// </summary>
+    public static DateOnly Limit(DateOnly day) =>
+        day.Year < 2000 ? new(2000, 1, 1) : day.Year > 2100 ? new(2100, 12, 31) : day;
+
     /// <summary>Thời điểm UTC ứng với 00:00 của một ngày Việt Nam, dùng để lọc theo ngày.</summary>
     public static DateTime StartOfDayUtc(DateOnly day) => day.ToDateTime(TimeOnly.MinValue).AddHours(-Offset);
 }

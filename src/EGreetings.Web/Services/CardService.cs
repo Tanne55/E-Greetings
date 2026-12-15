@@ -16,14 +16,16 @@ public class CardService(AppDbContext db, IMailer mailer, CardEmail email, ILogg
         await db.SaveChangesAsync(CancellationToken.None);
 
         int sent = 0, failed = 0;
-        var build = await email.PrepareAsync(card, subject);
+        // Đọc ảnh một lần cho mọi người nhận. Chờ kết quả bên trong try bên dưới, để khi kho ảnh lỗi
+        // thì từng người nhận vẫn có giao dịch ghi là Lỗi thay vì cả lượt gửi biến mất.
+        var prepare = email.PrepareAsync(card, subject);
         foreach (var recipient in recipients)
         {
             ct.ThrowIfCancellationRequested();
             var transaction = new CardTransaction { CardId = card.CardId, RecipientEmail = recipient, Subject = subject };
             try
             {
-                await mailer.SendAsync(build(recipient), ct);
+                await mailer.SendAsync((await prepare)(recipient), ct);
                 transaction.Status = SendStatus.Sent;
                 sent++;
             }

@@ -12,9 +12,11 @@ namespace EGreetings.Web.Areas.Admin.Controllers;
 /// <summary>SC12 Danh mục.</summary>
 public class CategoriesController(AppDbContext db) : AdminController
 {
+    /// <summary>Danh mục theo thứ tự hiển thị, kèm số mẫu của từng danh mục.</summary>
     public async Task<IActionResult> Index() =>
         View(await db.Categories.OrderBy(c => c.DisplayOrder).Select(c => new CategoryRow(c, c.Templates.Count)).ToListAsync());
 
+    /// <summary>UC11: id = 0 là thêm mới, ngược lại mở danh mục để sửa.</summary>
     public async Task<IActionResult> Edit(int id = 0)
     {
         if (id == 0) return View(new CategoryForm());
@@ -58,6 +60,7 @@ public record CategoryRow(Category Category, int TemplateCount);
 /// <summary>SC13 Mẫu thiệp.</summary>
 public class TemplatesController(AppDbContext db, IFileStorage storage, ILogger<TemplatesController> log) : AdminController
 {
+    /// <summary>Danh sách mẫu, kể cả mẫu đang ẩn, lọc theo danh mục và tiêu đề.</summary>
     public async Task<IActionResult> Index(int? categoryId, string? q, int page = 1)
     {
         var query = db.Templates.Include(t => t.Category).AsQueryable();
@@ -67,6 +70,7 @@ public class TemplatesController(AppDbContext db, IFileStorage storage, ILogger<
         return View(await PagedList<Template>.CreateAsync(query.OrderByDescending(t => t.TemplateId), page));
     }
 
+    /// <summary>UC12: id = 0 là thêm mới, ngược lại mở mẫu để sửa.</summary>
     public async Task<IActionResult> Edit(int id = 0)
     {
         ViewBag.Categories = await CategoriesAsync(null);
@@ -117,11 +121,12 @@ public class TemplatesController(AppDbContext db, IFileStorage storage, ILogger<
         if (template.TemplateId == 0) db.Templates.Add(template);
         await db.SaveChangesAsync();
         // Chỉ xóa ảnh cũ sau khi CSDL đã lưu ảnh mới
-        if (form.Image is not null && oldImage != "") await storage.DeleteAsync(oldImage);
+        if (form.Image is not null && oldImage != "") await DeleteImageAsync(oldImage);
         Success("Đã lưu mẫu thiệp.");
         return RedirectToAction(nameof(Index));
     }
 
+    /// <summary>Ẩn hoặc hiện mẫu bằng một lệnh UPDATE, rồi quay về đúng trang đang lọc.</summary>
     [HttpPost]
     public async Task<IActionResult> Toggle(int id, string? returnUrl)
     {
@@ -129,6 +134,7 @@ public class TemplatesController(AppDbContext db, IFileStorage storage, ILogger<
         return Url.IsLocalUrl(returnUrl) ? LocalRedirect(returnUrl) : RedirectToAction(nameof(Index));
     }
 
+    /// <summary>Chỉ xóa mẫu chưa ai dùng, vì thiệp đã gửi và gói đang chọn còn trỏ tới mẫu.</summary>
     [HttpPost]
     public async Task<IActionResult> Delete(int id)
     {
@@ -140,11 +146,19 @@ public class TemplatesController(AppDbContext db, IFileStorage storage, ILogger<
         }
         db.Templates.Remove(template);
         await db.SaveChangesAsync();
-        await storage.DeleteAsync(template.ImagePath);
+        await DeleteImageAsync(template.ImagePath);
         Success("Đã xóa mẫu thiệp.");
         return RedirectToAction(nameof(Index));
     }
 
+    /// <summary>Dọn ảnh không còn dùng. CSDL đã lưu xong nên kho ảnh lỗi chỉ để lại một file thừa, không báo lỗi cho Admin.</summary>
+    private async Task DeleteImageAsync(string path)
+    {
+        try { await storage.DeleteAsync(path); }
+        catch (Exception e) { log.LogWarning(e, "Không xóa được ảnh {Path}", path); }
+    }
+
+    /// <summary>Danh sách chọn danh mục cho bộ lọc và form.</summary>
     private async Task<SelectList> CategoriesAsync(int? selected) =>
         new(await db.Categories.OrderBy(c => c.DisplayOrder).ToListAsync(), nameof(Category.CategoryId), nameof(Category.Name), selected);
 }
@@ -152,12 +166,14 @@ public class TemplatesController(AppDbContext db, IFileStorage storage, ILogger<
 /// <summary>SC14 Phản hồi.</summary>
 public class FeedbacksController(AppDbContext db) : AdminController
 {
+    /// <summary>UC13: phản hồi mới nhất đứng trước, có thể chỉ xem mục chưa đọc.</summary>
     public async Task<IActionResult> Index(bool unread = false, int page = 1)
     {
         var query = unread ? db.Feedbacks.Where(f => !f.IsRead) : db.Feedbacks;
         return View(await PagedList<Feedback>.CreateAsync(query.OrderByDescending(f => f.FeedbackId), page));
     }
 
+    /// <summary>Đảo trạng thái đã đọc, giữ nguyên bộ lọc đang xem.</summary>
     [HttpPost]
     public async Task<IActionResult> Toggle(int id, bool unread)
     {
