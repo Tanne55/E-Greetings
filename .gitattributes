@@ -1,0 +1,8 @@
+# Git tự chuẩn hoá xuống dòng; file nhị phân giữ nguyên
+* text=auto
+*.docx binary
+*.png binary
+*.woff2 binary
+
+# Thư viện bên thứ ba, không tính vào thống kê ngôn ngữ
+src/EGreetings.Web/wwwroot/lib/** linguist-vendored
