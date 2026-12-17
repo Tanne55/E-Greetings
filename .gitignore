@@ -489,8 +489,6 @@ $RECYCLE.BIN/
 # Cấu hình riêng của công cụ trên máy
 .claude/
 
-# Không đưa lên kho công khai: đề bài của Aptech và các bản SRS nháp cũ
+# Không đưa lên kho công khai: đề bài của Aptech
 /E-Greetings.doc
 /E-greetings-Project Specification.doc
-/E-Greetings_SRS.docx
-/E-Greetings_SRS_v2.docx

@@ -127,10 +127,10 @@ class Book:
             if code: r.font.name = "Consolas"; r.font.size = Pt((size or 11) - 1)
             elif size: r.font.size = Pt(size)
 
-    def item(self, text, num):
-        p = self.d.add_paragraph(); p.paragraph_format.space_after = Pt(3)
+    def item(self, text, num, p=None, size=None):
+        p = p or self.d.add_paragraph(); p.paragraph_format.space_after = Pt(3)
         pr = p._p.get_or_add_pPr(); n = OxmlElement("w:numPr"); n.append(el("w:ilvl", val=0)); n.append(el("w:numId", val=num)); pr.insert(0, n)
-        self.rich(p, text)
+        self.rich(p, text, size)
 
     def command(self, text):
         """Dòng lệnh để gõ vào PowerShell: chữ đều, nền xám. Trong file .md là dòng lùi vào 4 dấu cách."""
@@ -149,21 +149,55 @@ class Book:
         def height(c, w): return sum(max(1, r[c] / (w - .15)) ** 2 for r in text)
         for _ in range(80):
             best = max(range(n), key=lambda c: (height(c, widths[c]) - height(c, widths[c] + step), len(clean[-1][c]))); widths[best] += step
-        t = self.d.add_table(len(rows), n); t.style = "Table Grid"; t.autofit = False; t.alignment = WD_TABLE_ALIGNMENT.CENTER
+        t = self.grid(len(rows), widths)
+        for ri, r in enumerate(rows):
+            row = t.rows[ri]; trp = row._tr.get_or_add_trPr(); trp.append(el("w:cantSplit"))
+            if ri == 0: trp.append(el("w:tblHeader"))
+            for c, txt in enumerate(r):
+                cell = row.cells[c]; p = cell.paragraphs[0]; p.paragraph_format.space_after = Pt(0); p.paragraph_format.line_spacing = 1
+                if ri == 0: self.shade(cell); p.paragraph_format.keep_with_next = True
+                self.rich(p, txt, size, ri == 0)
+        self.gap()
+
+    def shade(self, cell): cell._tc.get_or_add_tcPr().append(el("w:shd", val="clear", color="auto", fill="FDEFF4"))
+
+    def gap(self):
+        g = self.d.add_paragraph(); g.paragraph_format.space_after = Pt(4); g.paragraph_format.line_spacing = Pt(8)
+
+    def grid(self, n, widths):
+        """Bảng trống có viền xám, lề ô và độ rộng cột cho trước (inch)."""
+        t = self.d.add_table(n, len(widths)); t.style = "Table Grid"; t.autofit = False; t.alignment = WD_TABLE_ALIGNMENT.CENTER
         pr = t._tbl.tblPr; b = OxmlElement("w:tblBorders")
         for side in ("top", "left", "bottom", "right", "insideH", "insideV"): b.append(el("w:" + side, val="single", sz=4, space=0, color="BFC4C9"))
         pr.append(b); m = OxmlElement("w:tblCellMar")
         for side, v in (("top", 50), ("left", 90), ("bottom", 50), ("right", 90)): m.append(el("w:" + side, w=v, type="dxa"))
         pr.append(m)
-        for c, w in enumerate(widths): t.columns[c].width = Inches(w)
-        for ri, r in enumerate(rows):
-            row = t.rows[ri]; trp = row._tr.get_or_add_trPr(); trp.append(el("w:cantSplit"))
-            if ri == 0: trp.append(el("w:tblHeader"))
-            for c, txt in enumerate(r):
-                cell = row.cells[c]; cell.width = Inches(widths[c]); p = cell.paragraphs[0]; p.paragraph_format.space_after = Pt(0); p.paragraph_format.line_spacing = 1
-                if ri == 0: cell._tc.get_or_add_tcPr().append(el("w:shd", val="clear", color="auto", fill="FDEFF4")); p.paragraph_format.keep_with_next = True
-                self.rich(p, txt, size, ri == 0)
-        g = self.d.add_paragraph(); g.paragraph_format.space_after = Pt(4); g.paragraph_format.line_spacing = Pt(8)
+        for c, w in enumerate(widths):
+            t.columns[c].width = Inches(w)
+            for cell in t.columns[c].cells: cell.width = Inches(w)
+        return t
+
+    def usecase(self, lines):
+        """Đặc tả một use case thành bảng hai cột: tên phần bên trái, nội dung từng ý bên phải.
+        Luồng chính đánh số vì các ngoại lệ (4a, 5b...) trỏ tới số bước."""
+        parts = []      # [tên phần, [(đánh số?, nội dung)]]
+        for l in filter(None, lines):
+            if m := re.fullmatch(r"\*\*(.+)\*\*", l): parts.append([m[1], []])
+            elif m := re.match(r"- \*\*(.+?):\*\* (.+)", l):
+                ideas = re.split(r", " if m[1] in ("Tác nhân", "Actor", "Actors") else r"(?<=\.) ", m[2])
+                parts.append([m[1], [(False, x[0].upper() + x[1:]) for x in ideas]])
+            elif m := re.match(r"(- |1\. )(.+)", l): parts[-1][1].append((m[1] != "- ", m[2]))
+            else: raise ValueError(f"Dòng lạ trong đặc tả use case: {l}")
+        t = self.grid(len(parts), (1.35, W - 1.35))
+        for row, (name, items) in zip(t.rows, parts):
+            row._tr.get_or_add_trPr().append(el("w:cantSplit")); left, right = row.cells; self.shade(left)
+            title, _, note = name.partition(": "); p = left.paragraphs[0]; p.paragraph_format.space_after = Pt(0); self.rich(p, title, 10, True)
+            if note: p = left.add_paragraph(); p.paragraph_format.space_after = Pt(0); self.rich(p, note[0].upper() + note[1:], 9)
+            num = self.newnum(self.number) if items[0][0] else self.bn
+            for i, (_, text) in enumerate(items):
+                p = right.paragraphs[0] if i == 0 else right.add_paragraph(); self.item(text, num, p, 10); p.paragraph_format.line_spacing = 1
+                p.paragraph_format.space_after = Pt(2 if i < len(items) - 1 else 0)
+        self.gap()
 
     def caption(self, text, p=None):
         self.figs += 1
@@ -241,11 +275,14 @@ class Book:
         field(self.d.add_paragraph(), r'TOC \o "1-2" \h \z \u', "…")
 
     def build(self):
-        self.cover(); rows, num, first = [], None, True
+        self.cover(); rows, num, first, uc = [], None, True, None     # uc: các dòng của use case đang đọc
         lines = load(self.doc, self.lang) + [""]
         def flush():
             if rows: self.table(list(rows)); rows.clear()
         for l in lines:
+            if uc is not None:
+                if not l.startswith("#"): uc.append(l); continue
+                self.usecase(uc); uc = None
             if l.startswith("|"): rows.append([c.strip() for c in l.strip().strip("|").split("|")]) if l.strip() else 0; continue
             if l == "[[tasks]]":
                 for n, (wk, vi, en, who, a, b, st) in enumerate(TASKS, 1): rows.append([str(n), str(wk), (vi, en)[self.i], who if isinstance(who, str) else who[self.i], a, b, st[self.i]])
@@ -257,6 +294,7 @@ class Book:
                 h = self.d.add_heading(m[2], len(m[1]))
                 # Mục 1 sang trang mới, sau mục lục. Báo cáo thì mỗi phần lớn một trang mới
                 if first or self.doc == "report" and len(m[1]) == 1: h.paragraph_format.page_break_before, first = True, False
+                if re.search(r"UC\d+ – ", m[2]): uc = []
             elif l.startswith("    "): self.command(l.strip())
             elif l.startswith("- "): self.item(l[2:], self.bn)
             elif l.startswith("1. "): num = num or self.newnum(self.number); self.item(l[3:], num)
